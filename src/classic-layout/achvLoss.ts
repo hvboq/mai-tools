@@ -40,28 +40,30 @@ export function calculateAchvLoss(
       finaleNoteLoss.miss = breakDistribution.get(0) * 2600;
       finaleNoteLoss.total = Object.values(finaleNoteLoss).reduce((a, b) => a + b, 0);
 
-      dxNoteLoss.perfect =
-        (breakDistribution.get(2550) * (1 - BREAK_BONUS_MULTIPLIER.get(2550)) +
-          breakDistribution.get(2500) * (1 - BREAK_BONUS_MULTIPLIER.get(2500))) /
-        totalBreakCount;
-      dxNoteLoss.great =
-        ((breakDistribution.get(2000) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(2000)) +
-          breakDistribution.get(1500) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(1500)) +
-          breakDistribution.get(1250) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(1250))) *
-          baseScore) /
-          scorePerPercentage +
-        (breakDistribution.get(2000) * (1 - BREAK_BONUS_MULTIPLIER.get(2000)) +
-          breakDistribution.get(1500) * (1 - BREAK_BONUS_MULTIPLIER.get(1500)) +
-          breakDistribution.get(1250) * (1 - BREAK_BONUS_MULTIPLIER.get(1250))) /
+      if (totalBreakCount > 0) {
+        dxNoteLoss.perfect =
+          (breakDistribution.get(2550) * (1 - BREAK_BONUS_MULTIPLIER.get(2550)) +
+            breakDistribution.get(2500) * (1 - BREAK_BONUS_MULTIPLIER.get(2500))) /
           totalBreakCount;
-      dxNoteLoss.good =
-        (breakDistribution.get(1000) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(1000)) * baseScore) /
-          scorePerPercentage +
-        (breakDistribution.get(1000) * (1 - BREAK_BONUS_MULTIPLIER.get(1000))) / totalBreakCount;
-      dxNoteLoss.miss =
-        (breakDistribution.get(0) * baseScore) / scorePerPercentage +
-        breakDistribution.get(0) / totalBreakCount;
-      dxNoteLoss.total = Object.values(dxNoteLoss).reduce((a, b) => a + b, 0);
+        dxNoteLoss.great =
+          ((breakDistribution.get(2000) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(2000)) +
+            breakDistribution.get(1500) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(1500)) +
+            breakDistribution.get(1250) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(1250))) *
+            baseScore) /
+            scorePerPercentage +
+          (breakDistribution.get(2000) * (1 - BREAK_BONUS_MULTIPLIER.get(2000)) +
+            breakDistribution.get(1500) * (1 - BREAK_BONUS_MULTIPLIER.get(1500)) +
+            breakDistribution.get(1250) * (1 - BREAK_BONUS_MULTIPLIER.get(1250))) /
+            totalBreakCount;
+        dxNoteLoss.good =
+          (breakDistribution.get(1000) * (1 - BREAK_BASE_SCORE_MULTIPLIER.get(1000)) * baseScore) /
+            scorePerPercentage +
+          (breakDistribution.get(1000) * (1 - BREAK_BONUS_MULTIPLIER.get(1000))) / totalBreakCount;
+        dxNoteLoss.miss =
+          (breakDistribution.get(0) * baseScore) / scorePerPercentage +
+          breakDistribution.get(0) / totalBreakCount;
+        dxNoteLoss.total = Object.values(dxNoteLoss).reduce((a, b) => a + b, 0);
+      }
     } else {
       finaleNoteLoss.perfect = 0;
       finaleNoteLoss.great = Math.round(

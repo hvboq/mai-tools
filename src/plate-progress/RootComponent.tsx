@@ -6,7 +6,7 @@ import {
   getGameRegionFromOrigin,
   getGameRegionFromShortString,
 } from '../common/game-region';
-import {LATEST_VERSION, validateGameVersion} from '../common/game-version';
+import {GameVersion, validateGameVersion} from '../common/game-version';
 import {getInitialLanguage, Language} from '../common/lang';
 import {QueryParam} from '../common/query-params';
 import {
@@ -25,7 +25,7 @@ export const RootComponent = () => {
   const friendIdx = queryParams.get(QueryParam.FriendIdx);
   const playerName = queryParams.get(QueryParam.PlayerName);
   const gameVerParam = queryParams.get(QueryParam.GameVersion);
-  const latestVer = validateGameVersion(gameVerParam, LATEST_VERSION);
+  const latestVer = validateGameVersion(gameVerParam, GameVersion.DX);
   const lang = getInitialLanguage();
 
   const [region, setRegion] = useState(() =>

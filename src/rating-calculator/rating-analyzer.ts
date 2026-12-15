@@ -22,18 +22,20 @@ function getRecordWithRating(
   songProps?: SongProperties,
 ): ChartRecordWithRating {
   let version = -1;
+  let level = record.level;
   if (songProps) {
     version = songProps.debut;
     const lv = songProps.lv[record.difficulty];
-    if (typeof lv === 'number') {
-      record.level = Math.abs(lv);
+    if (typeof lv === 'number' && lv !== 0) {
+      level = Math.abs(lv);
     }
   }
-  const baseRating = getRating(record.level, record.achievement);
+  const baseRating = getRating(level, record.achievement);
   const bonusPoint =
     gameVer >= GameVersion.CiRCLE && record.fcap && record.fcap.includes('AP') ? 1 : 0;
   return {
     ...record,
+    level,
     version,
     rankTitle: bonusPoint ? record.fcap : getRankTitle(record.achievement),
     rating: baseRating + bonusPoint,

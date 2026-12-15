@@ -19,10 +19,11 @@ export function getMinMinorOfPlus(gameVer: GameVersion): number {
 }
 
 export function getOfficialLevel(gameVer: GameVersion, level: number): string {
-  const baseLevel = Math.floor(level);
-  return level - baseLevel > getMaxMinorBeforePlus(gameVer)
-    ? baseLevel + '+'
-    : baseLevel.toString();
+  const absLevel = Math.abs(level);
+  const baseLevel = Math.floor(absLevel);
+  const minorTenths = Math.round((absLevel - baseLevel) * 10);
+  const maxMinorTenths = Math.round(getMaxMinorBeforePlus(gameVer) * 10);
+  return minorTenths > maxMinorTenths ? baseLevel + '+' : baseLevel.toString();
 }
 
 /**
@@ -67,10 +68,13 @@ export function getDisplayLv(internalLv: number, isUtage: boolean): string {
 }
 
 export function compareLevels(lv1: number, lv2: number): number {
-  if (Math.abs(lv1) === Math.abs(lv2)) {
-    return lv1 < 0 ? -1 : lv2 < 0 ? 1 : 0;
+  if (lv1 === lv2) {
+    return 0;
   }
   const absLv1 = Math.abs(lv1);
   const absLv2 = Math.abs(lv2);
+  if (absLv1 === absLv2) {
+    return lv1 < 0 ? -1 : lv2 < 0 ? 1 : 0;
+  }
   return absLv1 < absLv2 ? -1 : absLv2 < absLv1 ? 1 : 0;
 }

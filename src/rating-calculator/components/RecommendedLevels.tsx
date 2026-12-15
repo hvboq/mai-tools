@@ -50,6 +50,7 @@ export const RecommendedLevels = ({
 }: Props) => {
   const lang = useLanguage();
   const messages = MessagesByLang[lang];
+  const minNewChartVer = gameVer >= GameVersion.CiRCLE ? gameVer - 1 : gameVer;
   const ranks = getRankDefinitions().slice(0, getRankIndexByAchievement(MIN_ACHIEVEMENT) + 1);
   const newLvsByRank = calcRecommendedLevels(lowestNewChartRating + 1, ranks);
   const oldLvsByRank = calcRecommendedLevels(lowestOldChartRating + 1, ranks);
@@ -87,6 +88,8 @@ export const RecommendedLevels = ({
                         key={rowIdx.toString() + idx}
                         gameRegion={gameRegion}
                         gameVer={gameVer}
+                        minGameVer={minNewChartVer}
+                        maxGameVer={gameVer}
                         rankTitle={rank.title}
                         recLv={recLv}
                       />
@@ -106,7 +109,9 @@ export const RecommendedLevels = ({
                       <RecommendedLevelRow
                         key={rowIdx.toString() + idx}
                         gameRegion={gameRegion}
-                        gameVer={gameVer - 1}
+                        gameVer={gameVer}
+                        minGameVer={0}
+                        maxGameVer={minNewChartVer - 1}
                         rankTitle={rank.title}
                         recLv={recLv}
                         includeOldVersions

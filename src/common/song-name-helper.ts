@@ -20,9 +20,9 @@ export function getSongIdx(row: HTMLElement): string {
   return (form[0].elements.namedItem('idx') as HTMLInputElement).value;
 }
 
-export function getSongNickname(name: string, genre: string) {
+export function getSongNickname(name: string, genre?: string) {
   if (name === 'Link') {
-    return genre.includes('niconico') ? 'Link (nico)' : 'Link (org)';
+    return genre && genre.includes('niconico') ? 'Link (nico)' : 'Link (org)';
   }
   return name;
 }
@@ -37,7 +37,8 @@ export function getGenreFromNickname(nickname: string): string {
 }
 
 export function getSheetIdForDxRatingNet(name: string, genre: string, c: ChartType, d: Difficulty) {
-  const songName = name !== 'Link' ? name : genre.includes('niconico') ? 'Link (2)' : 'Link';
+  const songName =
+    name !== 'Link' ? name : genre && genre.includes('niconico') ? 'Link (2)' : 'Link';
   const chartType = getChartTypeNameForDxRatingNet(c);
   const difficulty = getDifficultyNameForDxRatingNet(d);
   return `${songName}__dxrt__${chartType}__dxrt__${difficulty}`;

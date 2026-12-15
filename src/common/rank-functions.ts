@@ -94,9 +94,14 @@ export function calcRecommendedLevels(
   for (let rankIdx = 0; rankIdx < ranksLowToHigh.length; rankIdx++) {
     const r = ranksLowToHigh[rankIdx];
     levelsByRank[r.title] = [];
+    if (rating <= 0) {
+      continue;
+    }
     const levels = levelsByRank[r.title];
-    let maxLv = roundFloat(rating / r.factor / r.minAchv, 'ceil', 0.1);
-    if (maxLv > MAX_LEVEL) continue;
+    let maxLv = Math.min(
+      Math.round(roundFloat(rating / r.factor / r.minAchv, 'ceil', 0.1) * 10) / 10,
+      MAX_LEVEL
+    );
     /* Show another 0.1 level. This is too verbose so disable it for now */
     // const previousLevels = rankIdx > 0 ? levelsByRank[ranksLowToHigh[rankIdx - 1].title] : [];
     // if (previousLevels.length && maxLv + 0.1 < previousLevels[previousLevels.length - 1].lv) {
@@ -107,14 +112,14 @@ export function calcRecommendedLevels(
       rankIdx + 1 < ranksLowToHigh.length
         ? ranksLowToHigh[rankIdx + 1].minAchv - 0.0001
         : r.minAchv;
-    while (Math.floor(maxLv * r.factor * maxAchv) >= rating) {
+    while (maxLv > 0 && Math.floor(maxLv * r.factor * maxAchv) >= rating) {
       const minAchv = Math.max(roundFloat(rating / r.factor / maxLv, 'ceil', 0.0001), r.minAchv);
       levels.push({
         lv: maxLv,
         minAchv,
         rating: Math.floor(maxLv * r.factor * minAchv),
       });
-      maxLv -= 0.1;
+      maxLv = Math.round((maxLv - 0.1) * 10) / 10;
     }
     levels.reverse();
   }

@@ -144,12 +144,10 @@ declare global {
       send('playerGrade', playerGrade);
     }
     const songDb = new SongDatabase(gameVer, null, false);
-    // Fetch recent plays
     const visitedCharts = new Set<string>();
-    send('showProgress', statusText(LANG, null, false));
-    const recentScoreList = await fetchRecentPlays(songDb, visitedCharts);
-    let scoreList = recentScoreList;
-    // Fetch scores by difficulty
+    let scoreList: ChartRecord[] = [];
+    // Fetch scores by difficulty first so authoritative best achievement, FC/AP, sync, DX score,
+    // and official level are never shadowed by a single recent play.
     for (const difficulty of SELF_SCORE_URLS.keys()) {
       send('showProgress', statusText(LANG, difficulty, false));
       const scoresByDifficulty = await (fullRecords ? fetchScoresFull : fetchScores)(
@@ -166,6 +164,10 @@ declare global {
         }),
       );
     }
+    // Fetch recent plays to include locked charts (e.g. KALEIDXSCOPE) missing from the song list
+    send('showProgress', statusText(LANG, null, false));
+    const recentScoreList = await fetchRecentPlays(songDb, visitedCharts);
+    scoreList = scoreList.concat(recentScoreList);
     // Fetch records from rating page
     try {
       scoreList = scoreList.concat(await fetchRecordsFromRatingPage(songDb, visitedCharts));

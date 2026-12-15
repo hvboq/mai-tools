@@ -4,11 +4,19 @@ import {normalizeSongName} from './song-name-helper';
 export function getSongName(row: HTMLElement) {
   const playRecordSongNameElem = row.querySelector('.basic_block.break');
   if (playRecordSongNameElem) {
-    // There can be 1 or 2 childNodes depending on whether "CLEAR!" image exists.
-    // If "CLEAR!" image exists, it will be the first childNode.
-    // Therefore, we always retrieve song name from the last childNode.
-    return playRecordSongNameElem.childNodes.item(playRecordSongNameElem.childNodes.length - 1)
-      .nodeValue;
+    // There can be a "CLEAR!" image before the song name and/or a level div added by
+    // addLvToSongTitle after it, so retrieve the song name from the text node rather than
+    // blindly reading the last childNode.
+    const textNodes = Array.from(playRecordSongNameElem.childNodes).filter(
+      (node) => node.nodeType === 3
+    );
+    const nonEmptyTextNodes = textNodes.filter((node) => node.nodeValue.trim().length > 0);
+    const textNode =
+      nonEmptyTextNodes[nonEmptyTextNodes.length - 1] || textNodes[textNodes.length - 1];
+    if (textNode) {
+      return normalizeSongName(textNode.nodeValue);
+    }
+    return '';
   }
   return normalizeSongName(row.querySelector<HTMLElement>('.music_name_block').innerText);
 }

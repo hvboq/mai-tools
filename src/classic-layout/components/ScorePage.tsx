@@ -138,7 +138,7 @@ function calculateApFcStatus(
 ) {
   if (totalJudgements.miss) {
     return null;
-  } else if (finaleBorder.get('AP+') === 0) {
+  } else if (finaleBorder.get('SSS+') === 0) {
     return 'AP+';
   } else if (totalJudgements.good) {
     return 'FC';

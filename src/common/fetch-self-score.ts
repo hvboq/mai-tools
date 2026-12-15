@@ -154,7 +154,7 @@ export async function fetchScoresFull(
   if (!dom) {
     const url = SELF_SCORE_URLS.get(difficulty);
     if (!url) {
-      return;
+      return [];
     }
     dom = await fetchPage(url);
     domCache.set(difficulty, dom);

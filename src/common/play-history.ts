@@ -3,7 +3,7 @@ import {getChartType} from './chart-type';
 import {fixTimezone} from './date-util';
 import {Difficulty, getDifficultyByName} from './difficulties';
 import {calculateDetailedDxStar, getDxStarText} from './dx-star';
-import {getSongGenreFromImg} from './song-name-helper';
+import {getSongGenreFromImg, normalizeSongName} from './song-name-helper';
 import {SongDatabase} from './song-props';
 
 export const PLAY_HISTORY_PATH = '/maimai-mobile/record/';
@@ -32,6 +32,8 @@ const SYNC_IMG_NAME_TO_TEXT = new Map([
   ['fsplus', 'FS+'],
   ['fsd', 'FSD'],
   ['fsdplus', 'FSD+'],
+  ['fdx', 'FSD'],
+  ['fdxplus', 'FSD+'],
 ]);
 
 function getPlayDate(row: HTMLElement) {
@@ -49,11 +51,13 @@ function getPlayDate(row: HTMLElement) {
 
 function getSongName(row: HTMLElement) {
   try {
-    return Array.from((row.querySelector('.m_5.p_5.f_13') as HTMLElement).childNodes)
-      .reverse()
-      .find((node) => node instanceof Text)
-      .textContent.replace(FRONT_WHITESPACE_REGEX, '')
-      .replace(END_WHITESPACE_REGEX, '');
+    return normalizeSongName(
+      Array.from((row.querySelector('.m_5.p_5.f_13') as HTMLElement).childNodes)
+        .reverse()
+        .find((node) => node instanceof Text)
+        .textContent.replace(FRONT_WHITESPACE_REGEX, '')
+        .replace(END_WHITESPACE_REGEX, ''),
+    );
   } catch (e) {
     console.log(e);
     console.log(row);

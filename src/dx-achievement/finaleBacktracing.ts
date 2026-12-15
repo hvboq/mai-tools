@@ -37,6 +37,42 @@ function backtrace(
   if (dist.get(2000) && dist.get(1250)) {
     console.log(noteCount, score);
   }
+  if (isPerfect) {
+    for (let i = noteCount; i >= 0; i--) {
+      const remainingScore = score - possibleValues[0] * i;
+      if (remainingScore < 0) {
+        continue;
+      }
+      const remNotes = noteCount - i;
+      const diff = remainingScore - possibleValues[2] * remNotes;
+      const step = possibleValues[1] - possibleValues[2];
+      if (diff < 0 || diff % step !== 0) {
+        continue;
+      }
+      const j = diff / step;
+      if (j > remNotes) {
+        continue;
+      }
+      const k = remNotes - j;
+      dist.set(possibleValues[0], i);
+      dist.set(possibleValues[1], j);
+      dist.set(possibleValues[2], k);
+      const success = backtrace(
+        judgements.slice(0, judgements.length - 1),
+        0,
+        dist,
+        validDists
+      );
+      if (success) {
+        // We only need one distribution for perfect judgement.
+        // The distributions of 2600-2550-2500 will not affect the percentage.
+        // For example, 1-0-1 -> bonus * 1.0 + bonus * 0.5 = bonus * 1.5
+        //              0-2-0 -> bonus * 0.75 * 2 = bonus * 1.5
+        return true;
+      }
+    }
+    return false;
+  }
   if (possibleValues.length === 3) {
     for (let i = noteCount; i >= 0; i--) {
       dist.set(possibleValues[0], i);
@@ -44,31 +80,16 @@ function backtrace(
       if (remainingScore < 0) {
         continue;
       }
-      // Assume num of 2550 > num of 2500, so we skip half the cases.
-      // E.g. when (noteCount - i) == 6, check 6, 5, 4, 3.
-      //      when (noteCount - i) == 5, check 5, 4, 3
-      const jBound = isPerfect ? (noteCount - i + 1) >> 1 : 0;
-      // const jBound = 0;
-      for (let j = noteCount - i; j >= jBound; j--) {
+      for (let j = noteCount - i; j >= 0; j--) {
         const k = noteCount - i - j;
         dist.set(possibleValues[1], j);
         dist.set(possibleValues[2], k);
-        const success = backtrace(
+        backtrace(
           judgements.slice(0, judgements.length - 1),
           remainingScore - possibleValues[1] * j - possibleValues[2] * k,
           dist,
           validDists
         );
-        if (dist.get(2000) && dist.get(1250)) {
-          console.log(i, j, k, remainingScore, success);
-        }
-        if (success && isPerfect) {
-          // We only need one distribution for perfect judgement.
-          // The distributions of 2600-2550-2500 will not affect the percentage.
-          // For example, 1-0-1 -> bonus * 1.0 + bonus * 0.5 = bonus * 1.5
-          //              0-2-0 -> bonus * 0.75 * 2 = bonus * 1.5
-          return;
-        }
       }
     }
   } else if (possibleValues.length === 1) {
@@ -95,6 +116,7 @@ export function calculateDxAchvFromFinaleResult(
   if (
     achv <= 0 ||
     totalScore <= 0 ||
+    breakScore < 0 ||
     breakScore > totalScore ||
     hundredAchvScore <= 0 ||
     totalBreakCount <= 0

@@ -37,9 +37,11 @@ export function parseJudgements(text: string): Map<NoteType, Record<StrictJudgem
   const judgementsPerType = new Map();
   const breakJ = parseNumArrayFromText(jTextLines.pop(), ZERO_JUDGEMENT);
   judgementsPerType.set('break', breakJ);
-  const touchJ = parseNumArrayFromText(jTextLines.pop(), undefined);
-  if (touchJ) {
-    judgementsPerType.set('touch', touchJ);
+  if (jTextLines.length >= 4) {
+    const touchJ = parseNumArrayFromText(jTextLines.pop(), undefined);
+    if (touchJ) {
+      judgementsPerType.set('touch', touchJ);
+    }
   }
   const slideJ = parseNumArrayFromText(jTextLines.pop(), ZERO_JUDGEMENT);
   judgementsPerType.set('slide', slideJ);

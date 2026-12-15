@@ -74,39 +74,54 @@ export const CandidateChartRecords = ({
   const minRating = topCount > 0 ? Math.floor(records[topCount - 1].rating) : 0;
   // If we have no topCount (likely meaning the latest version has not been played), estimate
   // minRating by using 0.9 * lowest rating in old records.
-  const levels = generateLevels(
-    songDatabase.gameVer,
+  const minRatingForLevels =
     minRating ||
-      (ratingData.oldTopChartsCount
-        ? Math.floor(0.9 * ratingData.oldChartRecords[ratingData.oldTopChartsCount - 1].rating)
-        : 0),
+    (ratingData.oldTopChartsCount
+      ? Math.floor(0.9 * ratingData.oldChartRecords[ratingData.oldTopChartsCount - 1].rating)
+      : 0);
+  const levels = useMemo(
+    () => generateLevels(songDatabase.gameVer, minRatingForLevels),
+    [songDatabase.gameVer, minRatingForLevels],
   );
 
   // Since CiRCLE, All Perfect adds one bonus point.
   const hasAllPerfectBonus = songDatabase.gameVer >= GameVersion.CiRCLE;
   const [includeAp, setIncludeAp] = useState(
-    Boolean(loadUserPreference(UserPreference.IncludeAllPerfect)),
+    loadUserPreference(UserPreference.IncludeAllPerfect) === 'true',
   );
   const toggleIncludeAp = useCallback((evt: SyntheticEvent<HTMLInputElement>) => {
     const includeAp = evt.currentTarget.checked;
     saveUserPreference(UserPreference.IncludeAllPerfect, String(includeAp));
-    setIncludeAp(evt.currentTarget.checked);
+    setIncludeAp(includeAp);
   }, []);
 
   const candidates = useMemo(() => {
     const poolSize = isCurrentVersion
       ? NEW_CANDIDATE_SONGS_POOL_SIZE
       : OLD_CANDIDATE_SONGS_POOL_SIZE;
-    const lvFilter = minorLvToShow
-      ? {title: levelToShow.title, minLv: minorLvToShow, maxLv: minorLvToShow}
-      : levelToShow;
+    const lvFilter =
+      levelToShow && minorLvToShow != null
+        ? {title: levelToShow.title, minLv: minorLvToShow, maxLv: minorLvToShow}
+        : levelToShow;
     const includeAllPerfect = hasAllPerfectBonus && includeAp;
     return showPlayed
       ? getCandidateCharts(includeAllPerfect, records, topCount, poolSize, lvFilter)
       : songList
         ? getNotPlayedCharts(includeAllPerfect, songList, records, minRating, poolSize, lvFilter)
         : [];
-  }, [songDatabase, songList, records, showPlayed, levelToShow, minorLvToShow, includeAp]);
+  }, [
+    isCurrentVersion,
+    songDatabase,
+    songList,
+    records,
+    topCount,
+    minRating,
+    showPlayed,
+    levelToShow,
+    minorLvToShow,
+    hasAllPerfectBonus,
+    includeAp,
+  ]);
 
   const toggleShowMore = useCallback(
     (evt: SyntheticEvent<HTMLAnchorElement>) => {
@@ -123,12 +138,12 @@ export const CandidateChartRecords = ({
   const selectLv = useCallback(
     (evt: SyntheticEvent<HTMLSelectElement>) => {
       const majorLv = levels.find((lv) => evt.currentTarget.value === lv.title);
-      if (levelToShow !== majorLv) {
+      if (!majorLv || levelToShow !== majorLv) {
         setMinorLvToShow(null);
       }
       setLevelToShow(majorLv);
     },
-    [setLevelToShow],
+    [levels, levelToShow],
   );
   const selectMinorLv = useCallback(
     (evt: SyntheticEvent<HTMLSelectElement>) => {
@@ -165,12 +180,7 @@ export const CandidateChartRecords = ({
     }
   }
   const hasMore = candidates.length > CANDIDATE_SONGS_LIMIT;
-  const minorLvs = [];
-  if (levelToShow) {
-    for (let i = levelToShow.minLv; i <= levelToShow.maxLv; i += 0.1) {
-      minorLvs.push(i);
-    }
-  }
+  const minorLvs = levelToShow ? getMinorLevels(levelToShow) : [];
 
   const messages = CommonMessages[useLanguage()];
   return (
@@ -238,6 +248,16 @@ export const CandidateChartRecords = ({
     </CollapsibleContainer>
   );
 };
+
+export function getMinorLevels(levelDef: LevelDef): number[] {
+  const minorLvs: number[] = [];
+  const minTenths = Math.round(levelDef.minLv * 10);
+  const maxTenths = Math.round(levelDef.maxLv * 10);
+  for (let i = minTenths; i <= maxTenths; i++) {
+    minorLvs.push(i / 10);
+  }
+  return minorLvs;
+}
 
 function generateLevels(gameVer: GameVersion, minRating: number): LevelDef[] {
   const easiestLv = minRating / (RANK_SSS_PLUS.factor * RANK_SSS_PLUS.minAchv);

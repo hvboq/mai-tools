@@ -138,9 +138,9 @@ import {loadSongDatabase} from '../common/song-props';
     [Field.Rank]: (r) => getRankByAchievement(r.achievement).title,
     [Field.FcAp]: (r) => r.fcap || '-',
     [Field.Sync]: (r) => r.sync || '-',
-    [Field.DxScore]: (r) => `${r.dxscore.player}/${r.dxscore.max}`,
-    [Field.DxRatio]: (r) => (r.dxscore.ratio * 100).toFixed(1) + '%',
-    [Field.DxStar]: (r) => r.dxscore.star.toFixed(0),
+    [Field.DxScore]: (r) => (r.dxscore ? `${r.dxscore.player}/${r.dxscore.max}` : '-'),
+    [Field.DxRatio]: (r) => (r.dxscore ? (r.dxscore.ratio * 100).toFixed(1) + '%' : '-'),
+    [Field.DxStar]: (r) => (r.dxscore ? r.dxscore.star.toFixed(0) : '0'),
   };
 
   // TODO: Save and load included fields set by user
@@ -273,11 +273,11 @@ import {loadSongDatabase} from '../common/song-props';
     const textarea = document.getElementById('outputText') as HTMLTextAreaElement;
     if (cache.scores == null) {
       textarea.value = '';
-      cache.scores = [];
+      let scores: FullChartRecord[] = [];
       try {
         for (const difficulty of DIFFICULTIES) {
           textarea.value += statusText(LANG, difficulty, false) + '\n';
-          cache.scores = cache.scores.concat(
+          scores = scores.concat(
             await (friendIdx
               ? fetchFriendScoresFull(friendIdx, difficulty, songDb, true)
               : fetchScoresFull(difficulty, new Map(), songDb))
@@ -288,6 +288,7 @@ import {loadSongDatabase} from '../common/song-props';
         textarea.value += friendIdx ? UIString.pleaseFavoriteFriend : err;
         return;
       }
+      cache.scores = scores;
     }
     const fields = getSelectedFields();
     textarea.value =
