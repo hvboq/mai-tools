@@ -17,21 +17,21 @@ jobs:
 
     steps:
       - name: Check out distribution repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: distribution
 
       - name: Check out upstream source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ env.UPSTREAM_REPOSITORY }}
           ref: ${{ env.UPSTREAM_REF }}
           path: upstream-source
 
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: upstream-source/package-lock.json
 
@@ -52,6 +52,6 @@ jobs:
           ! grep -q "https://myjian.github.io/mai-tools" build/scripts/all-in-one.js
 
       - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: upstream-source/build/
