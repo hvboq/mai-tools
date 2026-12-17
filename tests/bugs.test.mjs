@@ -13,30 +13,52 @@ import {
   withDomGlobals,
 } from './helpers/dom-env.mjs';
 
-test('Bug 1: getScriptHost falls back to hosted URL for browser extension and non-/scripts URLs', () => {
+test('Bug 1: getScriptHost falls back to hosted URL for browser extension, non-/scripts, and untrusted URLs', () => {
   const {getScriptHost, FALLBACK_MAI_TOOLS_BASE_URL} = loadModule('common/script-host.js');
 
-  for (const extUrl of [
+  for (const untrustedOrInvalidUrl of [
     'chrome-extension://abcdefghijklmnop/all-in-one.js',
     'moz-extension://12345678-1234-1234-1234-123456789abc/all-in-one.js',
     'https://cdn.example.com/all-in-one.js',
+    'https://hvboq.github.io/mai-tools/all-in-one.js',
+    'http://localhost:8080/scripts/all-in-one.js?t=12345',
   ]) {
-    const script = new MockElement('script', {src: extUrl});
+    const script = new MockElement('script', {src: untrustedOrInvalidUrl});
     withDomGlobals({document: createMockDocument([script])}, () => {
       assert.equal(
         getScriptHost('analyze-rating-in-newtab'),
         FALLBACK_MAI_TOOLS_BASE_URL,
-        `Expected fallback base URL for ${extUrl}`,
+        `Expected fallback base URL for ${untrustedOrInvalidUrl}`,
       );
     });
   }
 
   const hostedScript = new MockElement('script', {
-    src: 'http://localhost:8080/scripts/all-in-one.js?t=12345',
+    src: 'https://hvboq.github.io/mai-tools/scripts/all-in-one.js?t=12345',
   });
   withDomGlobals({document: createMockDocument([hostedScript])}, () => {
-    assert.equal(getScriptHost('analyze-rating-in-newtab'), 'http://localhost:8080');
+    assert.equal(
+      getScriptHost('analyze-rating-in-newtab'),
+      'https://hvboq.github.io/mai-tools',
+    );
   });
+
+  const devScript = new MockElement('script', {
+    src: 'http://localhost:8080/scripts/all-in-one.js?t=12345',
+  });
+  const origNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'development';
+  try {
+    withDomGlobals({document: createMockDocument([devScript])}, () => {
+      assert.equal(getScriptHost('analyze-rating-in-newtab'), 'http://localhost:8080');
+    });
+  } finally {
+    if (origNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = origNodeEnv;
+    }
+  }
 });
 
 test('Bug 2: getVersionName and ChartRecordDataRow handle unknown version (-1) without crashing', () => {

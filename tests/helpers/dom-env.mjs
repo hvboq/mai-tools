@@ -439,12 +439,19 @@ export class MockSelectElement extends MockElement {
   }
 }
 
+export class MockAnchorElement extends MockElement {
+  constructor(attrs = {}, children = []) {
+    super('a', attrs, children);
+  }
+}
+
 export function createMockDocument(bodyChildren = [], {origin = 'https://maimaidx.jp', pathname = '/', search = ''} = {}) {
   const body = new MockElement('body', {}, bodyChildren);
   const head = new MockElement('head');
   const root = new MockElement('html', {}, [head, body]);
   const loc = {
     origin,
+    protocol: new URL(origin).protocol,
     pathname,
     search,
     href: origin + pathname + search,
@@ -464,6 +471,7 @@ export function createMockDocument(bodyChildren = [], {origin = 'https://maimaid
       if (lower === 'input') return new MockInputElement();
       if (lower === 'textarea') return new MockTextAreaElement();
       if (lower === 'select') return new MockSelectElement();
+      if (lower === 'a') return new MockAnchorElement();
       return new MockElement(tag);
     },
     querySelector(sel) {
@@ -499,6 +507,7 @@ export function withDomGlobals(overrides, fn) {
     'HTMLInputElement',
     'HTMLTextAreaElement',
     'HTMLSelectElement',
+    'HTMLAnchorElement',
     'Text',
     'alert',
     'URL',
@@ -543,6 +552,7 @@ export function withDomGlobals(overrides, fn) {
     HTMLInputElement: MockInputElement,
     HTMLTextAreaElement: MockTextAreaElement,
     HTMLSelectElement: MockSelectElement,
+    HTMLAnchorElement: MockAnchorElement,
     Text: MockText,
     alert: overrides.alert || (() => {}),
     ...overrides,
