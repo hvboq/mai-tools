@@ -1014,3 +1014,260 @@ test('Bug 17: validateGameVersion accepts numeric 0 when minVer is 0', () => {
   assert.equal(validateGameVersion(0, 0), 0);
   assert.equal(validateGameVersion('0', 0), 0);
 });
+
+test('Bug 18: rating-visualizer avoids float drift for 12.5 SSS and handles inverted min/max levels', () => {
+  const {RootComponent} = loadModule('rating-visualizer/RootComponent.js');
+
+  const driftDoc = createMockDocument([], {
+    origin: 'https://hvboq.github.io',
+    pathname: '/mai-tools/rating-visualizer/',
+  });
+  const driftStorage = createMockStorage({
+    visualizerMinLv: '12',
+    visualizerMaxLv: '12',
+    visualizerMinRank: 'SSS',
+    visualizerTableDisplay: 'MIN',
+  });
+  withDomGlobals({document: driftDoc, localStorage: driftStorage}, () => {
+    const html = renderToStaticMarkup(React.createElement(RootComponent));
+    assert.ok(
+      html.includes('<tr><th>12.5</th><td>281</td><td>270</td></tr>'),
+      `Expected 12.5 SSS rating to be 270 without float drift, got: ${html}`,
+    );
+  });
+
+  const invertedDoc = createMockDocument([], {
+    origin: 'https://hvboq.github.io',
+    pathname: '/mai-tools/rating-visualizer/',
+  });
+  const invertedStorage = createMockStorage({
+    visualizerMinLv: '14+',
+    visualizerMaxLv: '10',
+  });
+  withDomGlobals({document: invertedDoc, localStorage: invertedStorage}, () => {
+    assert.doesNotThrow(() => {
+      const html = renderToStaticMarkup(React.createElement(RootComponent));
+      assert.ok(html.includes('<th>10</th>'), `Expected level 10 in inverted range, got: ${html}`);
+      assert.ok(html.includes('<th>14+</th>'), `Expected level 14+ in inverted range, got: ${html}`);
+    });
+  });
+});
+
+test('Bug 19: chart-info handles 4-line standard charts and 0-break charts without crashing or Infinity', () => {
+  const createChartInfoDoc = (search) => {
+    const touchRow = new MockElement('tr', {className: 'touchRow'}, [
+      new MockElement('th', {className: 'touch touchCell'}, [new MockText('TOUCH')]),
+      new MockElement('td', {id: 'touchCount'}),
+      new MockElement('td', {id: 'pctPerTouch'}),
+    ]);
+    return createMockDocument(
+      [
+        new MockElement('div', {id: 'inputContainer'}, [
+          new MockElement('textarea', {className: 'input'}),
+          new MockElement('button', {id: 'analyze'}, [new MockText('Analyze')]),
+          new MockElement('button', {id: 'convert'}, [new MockText('Convert')]),
+          new MockElement('a', {id: 'sampleInputs'}, [new MockText('Sample inputs')]),
+        ]),
+        new MockElement('div', {className: 'output'}, [
+          new MockElement('span', {id: 'chartInfoHeading'}, [new MockText('Chart info')]),
+          new MockElement('a', {id: 'songTitle'}),
+          new MockElement('table', {className: 'infoTable'}, [
+            new MockElement('tbody', {}, [
+              new MockElement('tr', {}, [
+                new MockElement('td', {id: 'tapCount'}),
+                new MockElement('td', {id: 'pctPerTap'}),
+              ]),
+              new MockElement('tr', {}, [
+                new MockElement('td', {id: 'holdCount'}),
+                new MockElement('td', {id: 'pctPerHold'}),
+              ]),
+              new MockElement('tr', {}, [
+                new MockElement('td', {id: 'slideCount'}),
+                new MockElement('td', {id: 'pctPerSlide'}),
+              ]),
+              touchRow,
+              new MockElement('tr', {}, [
+                new MockElement('td', {id: 'breakCount'}),
+              ]),
+              new MockElement('tr', {}, [
+                new MockElement('td', {id: 'finalePctPerBreak'}),
+                new MockElement('td', {id: 'dxPctPerBreak'}),
+              ]),
+              new MockElement('tr', {className: 'totalRow'}, [
+                new MockElement('th', {className: 'totalNoteCount'}, [new MockText('TOTAL')]),
+                new MockElement('td', {id: 'totalNoteCount'}),
+              ]),
+              new MockElement('tr', {className: 'totalRow'}, [
+                new MockElement('td', {id: 'finaleMaxAchv'}),
+              ]),
+            ]),
+          ]),
+          new MockElement('a', {id: 'resetLink', className: 'hidden'}, [new MockText('Reset')]),
+        ]),
+        new MockElement('div', {className: 'howto'}, [
+          new MockElement('h3', {id: 'howtoHeading'}, [new MockText('How to use')]),
+          new MockElement('div', {id: 'description'}),
+          new MockElement('a', {id: 'bookmarklet'}),
+        ]),
+      ],
+      {
+        origin: 'https://hvboq.github.io',
+        pathname: '/mai-tools/chart-info/',
+        search,
+      },
+    );
+  };
+
+  const stdDoc = createChartInfoDoc('?st=StdSong&nd=100-0-0-0_10-0-0-0_5-0-0-0_2-0-0-0');
+  withDomGlobals({document: stdDoc}, () => {
+    assert.doesNotThrow(() => {
+      loadModule('chart-info/main.js', {fresh: true});
+    });
+    assert.equal(stdDoc.getElementById('tapCount').innerText, '100');
+    assert.equal(stdDoc.getElementById('holdCount').innerText, '10');
+    assert.equal(stdDoc.getElementById('slideCount').innerText, '5');
+    assert.equal(stdDoc.getElementById('touchCount').innerText, '0');
+    assert.equal(stdDoc.getElementById('breakCount').innerText, '2');
+    assert.equal(stdDoc.getElementById('totalNoteCount').innerText, '117');
+    assert.equal(stdDoc.querySelector('.touchRow').classList.contains('hidden'), true);
+  });
+
+  const zeroBreakDoc = createChartInfoDoc('?st=NoBreak&nd=100-0-0-0_0-0-0-0_0-0-0-0__0-0-0-0');
+  withDomGlobals({document: zeroBreakDoc}, () => {
+    assert.doesNotThrow(() => {
+      loadModule('chart-info/main.js', {fresh: true});
+    });
+    const dxPct = zeroBreakDoc.getElementById('dxPctPerBreak').innerText;
+    assert.ok(!dxPct.includes('Infinity'), `Unexpected Infinity in dxPctPerBreak: "${dxPct}"`);
+    assert.ok(!dxPct.includes('NaN'), `Unexpected NaN in dxPctPerBreak: "${dxPct}"`);
+  });
+});
+
+test('Bug 20: classic-layout formats integer DX next-rank diff as percentage, guards >101%/NaN, and shows parse error', () => {
+  const {ScorePage} = loadModule('classic-layout/components/ScorePage.js');
+  const {RootComponent} = loadModule('classic-layout/components/RootComponent.js');
+
+  const judgements = new Map([
+    ['tap', {cp: 90, perfect: 8, great: 2, good: 0, miss: 0}],
+    ['hold', {cp: 10, perfect: 0, great: 0, good: 0, miss: 0}],
+    ['slide', {cp: 10, perfect: 0, great: 0, good: 0, miss: 0}],
+    ['break', {cp: 5, perfect: 0, great: 0, good: 0, miss: 0}],
+  ]);
+
+  const dxDoc = createMockDocument([], {search: '?gameVersion=25'});
+  withDomGlobals({document: dxDoc}, () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ScorePage, {
+        songTitle: 'Test Song',
+        achievement: 98.0,
+        noteJudgements: judgements,
+        difficulty: 'MASTER',
+        track: 'TRACK 1',
+        date: '2026-04-19 12:00',
+        place: 'DX',
+        rankImg: new Map(),
+        fetchRankImage: () => {},
+      }),
+    );
+    assert.ok(
+      html.includes('<span class="nextRankDiff">1.0000%</span>'),
+      `Expected integer DX next-rank diff 1.0000%, got: ${html}`,
+    );
+
+    for (const achv of [150.0, NaN]) {
+      assert.doesNotThrow(() => {
+        const edgeHtml = renderToStaticMarkup(
+          React.createElement(ScorePage, {
+            songTitle: 'Edge Song',
+            achievement: achv,
+            noteJudgements: judgements,
+            difficulty: 'UTAGE',
+            track: 'TRACK 1',
+            date: '2026-04-19 12:00',
+            place: 'DX',
+            rankImg: new Map(),
+            fetchRankImage: () => {},
+          }),
+        );
+        assert.ok(
+          edgeHtml.includes('<span class="nextRankDiff">—————</span>'),
+          `Expected "—————" for achievement=${achv}, got: ${edgeHtml}`,
+        );
+        assert.ok(
+          !edgeHtml.includes('-49'),
+          `Unexpected negative nextRankDiff for achievement=${achv}: ${edgeHtml}`,
+        );
+      });
+    }
+  });
+
+  const invalidDoc = createMockDocument([], {search: '?nd=invalid'});
+  withDomGlobals({document: invalidDoc}, () => {
+    const errHtml = renderToStaticMarkup(React.createElement(RootComponent));
+    assert.ok(
+      errHtml.includes('Failed to parse input'),
+      `Expected parse error message for ?nd=invalid, got: ${errHtml}`,
+    );
+  });
+});
+
+test('Bug 21: SongDatabaseFactory preserves original debut version when applying chartLevelOverrides', async () => {
+  const {SongDatabaseFactory} = loadModule('common/infra/song-database-factory.js');
+
+  const fakeApi = {
+    fetchChartLevelOverrides: async () => [
+      {name: '共感覚おばけ', genre: '', dx: 0, debut: 20, lv: [-5, -7, -10.7, 13.2]},
+      {name: 'Brand New DX', genre: '', dx: 1, debut: 20, lv: [4, 7, 11, 13.8]},
+    ],
+    fetchRegionOverrides: async () => [],
+  };
+  const fakeMagic = {
+    loadMagic: async () => [
+      {name: '共感覚おばけ', genre: 'maimai', dx: 0, debut: 12, lv: [-5, -7, -10.7, 13.0]},
+    ],
+  };
+
+  const factory = new SongDatabaseFactory(fakeApi, fakeMagic);
+  const db = await factory.create(20, 'jp');
+  const existing = db.getSongProperties('共感覚おばけ', 'maimai', 0);
+  const added = db.getSongProperties('Brand New DX', '', 1);
+
+  assert.equal(existing.debut, 12, 'chartLevelOverrides must not overwrite existing debut version');
+  assert.equal(existing.lv[3], 13.2, 'chartLevelOverrides must still update chart level');
+  assert.equal(added.debut, 20, 'brand new songs added via chartLevelOverrides must keep debut=gameVer');
+});
+
+test('Bug 22: CandidatesChartRecords does not generate level options "0" or "0+" when records are empty', () => {
+  const storage = createMockStorage();
+  withDomGlobals({localStorage: storage}, () => {
+    const {CandidateChartRecords} = loadModule(
+      'rating-calculator/components/CandidatesChartRecords.js',
+    );
+    const {SongDatabase} = loadModule('common/song-props.js');
+    const {LangContext} = loadModule('common/lang-react.js');
+
+    const db = new SongDatabase(25, 'jp', false);
+    const html = renderToStaticMarkup(
+      React.createElement(
+        LangContext.Provider,
+        {value: 'en-US'},
+        React.createElement(CandidateChartRecords, {
+          songDatabase: db,
+          isCurrentVersion: true,
+          ratingData: {
+            date: new Date(),
+            newChartRecords: [],
+            newChartsRating: 0,
+            newTopChartsCount: 0,
+            oldChartRecords: [],
+            oldChartsRating: 0,
+            oldTopChartsCount: 0,
+          },
+        }),
+      ),
+    );
+    assert.ok(!html.includes('<option value="0">'), `Unexpected level "0" option: ${html}`);
+    assert.ok(!html.includes('<option value="0+">'), `Unexpected level "0+" option: ${html}`);
+    assert.ok(html.includes('<option value="1">1</option>'), `Expected level "1" option: ${html}`);
+  });
+});

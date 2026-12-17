@@ -22,7 +22,10 @@ export class SongDatabaseFactory {
     const chartLevelOverrides = await this.maiToolsApi.fetchChartLevelOverrides(gameVer);
     // console.log('chartLevelOverrides', chartLevelOverrides);
     for (const songProps of chartLevelOverrides) {
-      database.insertOrUpdateSong(songProps);
+      const {debut: _debut, ...levelUpdate} = songProps;
+      if (!database.updateSong(levelUpdate)) {
+        database.insertOrUpdateSong(songProps);
+      }
     }
 
     const regionOverrides = await this.maiToolsApi.fetchRegionOverrides(gameRegion);

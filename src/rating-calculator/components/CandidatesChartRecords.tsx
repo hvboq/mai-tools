@@ -260,7 +260,7 @@ export function getMinorLevels(levelDef: LevelDef): number[] {
 }
 
 function generateLevels(gameVer: GameVersion, minRating: number): LevelDef[] {
-  const easiestLv = minRating / (RANK_SSS_PLUS.factor * RANK_SSS_PLUS.minAchv);
+  const easiestLv = Math.max(1, minRating / (RANK_SSS_PLUS.factor * RANK_SSS_PLUS.minAchv));
   let baseLv = Math.floor(easiestLv);
   const maxMinorBeforePlus = getMaxMinorBeforePlus(gameVer);
   const minMinorOfPlus = getMinMinorOfPlus(gameVer);

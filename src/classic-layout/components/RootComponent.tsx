@@ -87,16 +87,15 @@ interface PlayRecord {
 
 export const RootComponent = () => {
   const referrerRef = useRef<string | null>(getTrustedMaimaiNetOrigin(document.referrer));
-  const [showError, setShowError] = useState(false);
   const [rankImg, setRankImg] = useState(new Map<string, string>());
   const [songImg, setSongImg] = useState<string>();
   const [apFcImg, setApFcImg] = useState<string>();
   const [syncImg, setSyncImg] = useState<string>();
 
-  const playRecord = useMemo<PlayRecord>(() => {
+  const {playRecord, showError} = useMemo<{playRecord: PlayRecord; showError: boolean}>(() => {
     const qp = new URLSearchParams(location.search);
     try {
-      return parseQueryParams(qp);
+      return {playRecord: parseQueryParams(qp), showError: false};
     } catch (e) {
       if (e instanceof Error) {
         console.error(e.message);
@@ -104,8 +103,7 @@ export const RootComponent = () => {
       } else {
         console.error(e);
       }
-      setShowError(true);
-      return parseQueryParams(new URLSearchParams());
+      return {playRecord: parseQueryParams(new URLSearchParams()), showError: true};
     }
   }, [location.search]);
 
