@@ -126,27 +126,34 @@ export const RootComponent = memo(() => {
 });
 
 function getLevelsInRange(minLv: string, maxLv: string): LevelDef[] {
-  const startLv = getMinConstant(GameVersion.PRiSM, minLv);
-  const endLv = getMaxConstant(GameVersion.PRiSM, maxLv);
-  const minMinor = getMinMinorOfPlus(GameVersion.PRiSM);
-  const lvs = [];
-  let currentLv = startLv;
-  const showEachConstant = endLv - startLv < 1;
-  while (currentLv <= endLv) {
-    const nextLv =
-      showEachConstant || currentLv === MAX_LEVEL
-        ? currentLv + 0.1
-        : Math.round(currentLv) === currentLv
-          ? currentLv + minMinor
-          : currentLv + 1 - minMinor;
+  let startLv = getMinConstant(GameVersion.PRiSM, minLv);
+  let endLv = getMaxConstant(GameVersion.PRiSM, maxLv);
+  if (startLv > endLv) {
+    startLv = getMinConstant(GameVersion.PRiSM, maxLv);
+    endLv = getMaxConstant(GameVersion.PRiSM, minLv);
+  }
+  const startTenths = Math.round(startLv * 10);
+  const endTenths = Math.round(endLv * 10);
+  const minMinorTenths = Math.round(getMinMinorOfPlus(GameVersion.PRiSM) * 10);
+  const maxLevelTenths = MAX_LEVEL * 10;
+  const lvs: LevelDef[] = [];
+  let currentTenths = startTenths;
+  const showEachConstant = endTenths - startTenths < 10;
+  while (currentTenths <= endTenths) {
+    const nextTenths =
+      showEachConstant || currentTenths === maxLevelTenths
+        ? currentTenths + 1
+        : currentTenths % 10 === 0
+          ? currentTenths + minMinorTenths
+          : currentTenths + 10 - minMinorTenths;
     lvs.push({
       title: showEachConstant
-        ? currentLv.toFixed(1)
-        : getOfficialLevel(GameVersion.PRiSM, currentLv),
-      minLv: currentLv,
-      maxLv: nextLv - 0.1,
+        ? (currentTenths / 10).toFixed(1)
+        : getOfficialLevel(GameVersion.PRiSM, currentTenths / 10),
+      minLv: currentTenths / 10,
+      maxLv: (nextTenths - 1) / 10,
     });
-    currentLv = nextLv;
+    currentTenths = nextTenths;
   }
   return lvs;
 }

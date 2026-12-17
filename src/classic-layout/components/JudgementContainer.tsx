@@ -47,7 +47,7 @@ export const JudgementContainer = memo(
               isDxMode={isDxMode}
               showDetail={showDetail}
             />
-            <NextRankInfo nextRank={nextRank} showTitle={showDetail} />
+            <NextRankInfo nextRank={nextRank} showTitle={showDetail} isDxMode={isDxMode} />
             {combo && (
               <tr className="maxCombo">
                 <th className="noRightBorder" colSpan={4}>

@@ -79,6 +79,14 @@ export const RootComponent = () => {
   const [progress, setProgress] = useState('');
   const [gameVer, setGameVer] = useState(latestGameVer);
   const [allSongs, setAllSongs] = useState<ReadonlyArray<BasicSongProps> | undefined>(undefined);
+  const effectiveSongDatabase = useMemo(() => {
+    if (!songDatabase || songDatabase.gameVer !== gameVer || songDatabase.region !== region) {
+      return undefined;
+    }
+    const db = songDatabase.clone();
+    lvOverrides.forEach((override) => db.updateSong(override));
+    return db;
+  }, [songDatabase, gameVer, region, lvOverrides]);
   const ratingData = useMemo<RatingData>(
     () =>
       createRatingData(
@@ -87,11 +95,10 @@ export const RootComponent = () => {
         latestGameVer,
         gameVer,
         region,
-        songDatabase,
-        lvOverrides,
+        effectiveSongDatabase,
         playerScores,
       ),
-    [date, playerName, latestGameVer, gameVer, region, songDatabase, lvOverrides, playerScores],
+    [date, playerName, latestGameVer, gameVer, region, effectiveSongDatabase, playerScores],
   );
 
   useEffect(() => {
@@ -99,13 +106,21 @@ export const RootComponent = () => {
   }, [lang]);
 
   useEffect(() => {
+    let cancelled = false;
     loadSongDatabase(gameVer, region).then((songDb) => {
+      if (cancelled) {
+        return;
+      }
       setSongDatabase(songDb);
       console.log('Song database:', songDb);
-      if (playerScores.length === 0) {
-        setPlayerScores(readPlayerScoresFromQueryParams(queryParams, songDb));
+      const scoresFromQueryParams = readPlayerScoresFromQueryParams(queryParams, songDb);
+      if (scoresFromQueryParams.length > 0) {
+        setPlayerScores((prev) => (prev.length === 0 ? scoresFromQueryParams : prev));
       }
     });
+    return () => {
+      cancelled = true;
+    };
   }, [gameVer, region, queryParams, setSongDatabase, setPlayerScores]);
 
   const postMessageToOpener = useCallback((data: {action: string; payload?: unknown}) => {
@@ -227,11 +242,11 @@ export const RootComponent = () => {
         </button>
       </div>
       {progress ? <p>{progress}</p> : null}
-      {ratingData && songDatabase && (
+      {ratingData && effectiveSongDatabase && (
         <RatingOutput
           gameRegion={region}
           gameVer={gameVer}
-          songDatabase={songDatabase}
+          songDatabase={effectiveSongDatabase}
           ratingData={ratingData}
           playerGradeIndex={playerGradeIndex}
           allSongs={allSongs}
@@ -253,7 +268,6 @@ function createRatingData(
   targetGameVer: GameVersion,
   targetRegion: GameRegion,
   songDb: SongDatabase | undefined,
-  lvOverrides: Partial<SongProperties>[],
   records: ChartRecord[],
 ): RatingData | null {
   if (!songDb || songDb.gameVer !== targetGameVer || songDb.region !== targetRegion) {
@@ -266,7 +280,6 @@ function createRatingData(
     return null;
   }
 
-  lvOverrides.forEach((override) => songDb.updateSong(override));
   console.log('Song database with overrides:', songDb);
   console.log('Player scores:', records);
   const ratingData = analyzePlayerRating(

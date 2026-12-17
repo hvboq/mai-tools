@@ -306,7 +306,11 @@ type Cache = {
   function sortRowsByLevel(rows: NodeListOf<HTMLElement>, reverse: boolean) {
     const map = createMap(CHART_LEVELS, reverse);
     rows.forEach((row) => {
-      const lv = getChartLv(row);
+      const rawLv = getChartLv(row) || '';
+      const lv = rawLv.endsWith('?') ? rawLv.slice(0, -1) : rawLv;
+      if (!map.has(lv)) {
+        map.set(lv, []);
+      }
       map.get(lv)!.push(row);
     });
     if (cache.songDb) {
@@ -341,11 +345,13 @@ type Cache = {
   function compareAchievement(row1: HTMLElement, row2: HTMLElement) {
     const ach1 = getAchievement(row1, isFriendScore),
       ach2 = getAchievement(row2, isFriendScore);
-    if (ach1 === null && ach2 === null) {
+    const missing1 = ach1 == null || isNaN(ach1);
+    const missing2 = ach2 == null || isNaN(ach2);
+    if (missing1 && missing2) {
       return 0;
-    } else if (ach2 === null) {
+    } else if (missing2) {
       return -1;
-    } else if (ach1 === null) {
+    } else if (missing1) {
       return 1;
     }
     return ach1 > ach2 ? -1 : ach1 < ach2 ? 1 : 0;
@@ -517,6 +523,9 @@ type Cache = {
         break;
       default:
         return;
+    }
+    if (!sortedRows.length) {
+      return;
     }
     for (let i = 1; i < screwBlocks.length; i++) {
       screwBlocks[i].remove();

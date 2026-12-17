@@ -35,7 +35,7 @@ export class MaiToolsApi {
     return ['standard', 'dx'].flatMap((chartType, index) => {
       const songsByVer: Record<string, string[]> = data[chartType];
       if (!songsByVer) {
-        return;
+        return [];
       }
       const icosByVer: Record<string, string[]> = data[chartType + 'Ico'] || {};
       return Object.keys(songsByVer).flatMap((version) => {
@@ -47,8 +47,10 @@ export class MaiToolsApi {
             name,
             dx: index,
             debut: versionInt,
-            ico: icoList[i],
           };
+          if (icoList[i]) {
+            song.ico = icoList[i];
+          }
           return song;
         });
       });

@@ -1,7 +1,7 @@
 import {fixTimezone} from './date-util';
 import {Difficulty, getDifficultyTextColor} from './difficulties';
 
-import type {GameVersion} from './game-version';
+import {GameVersion, LATEST_VERSION} from './game-version';
 
 const CACHE_DURATION = 1000 * 60 * 60 * 24; // 1 day
 const CACHE_KEY = 'MaiToolsGameVer';
@@ -21,7 +21,10 @@ export async function fetchPage(url: string) {
   return parser.parseFromString(html, 'text/html');
 }
 
-export async function fetchGameVersion(dom: Document | HTMLElement): Promise<GameVersion> {
+export async function fetchGameVersion(
+  dom: Document | HTMLElement,
+  allowFetch = true
+): Promise<GameVersion> {
   const cacheExpiration = parseInt(window.localStorage.getItem(EXPIRATION_KEY));
   if (!isNaN(cacheExpiration) && cacheExpiration >= Date.now()) {
     const cachedGameVer = parseInt(window.localStorage.getItem(CACHE_KEY));
@@ -36,8 +39,12 @@ export async function fetchGameVersion(dom: Document | HTMLElement): Promise<Gam
     window.localStorage.setItem(EXPIRATION_KEY, String(Date.now() + CACHE_DURATION));
     return gameVer;
   }
+  if (!allowFetch) {
+    console.warn('Could not find game version option; falling back to LATEST_VERSION');
+    return LATEST_VERSION;
+  }
   dom = await fetchPage('/maimai-mobile/record/musicVersion/');
-  return fetchGameVersion(dom);
+  return fetchGameVersion(dom, false);
 }
 
 export function getEpochTimeFromText(datetimeStr: string): number {
@@ -77,8 +84,12 @@ export async function addLvToSongTitle(row: HTMLElement, diff: Difficulty, chart
   if (clearImg) {
     clearImg.remove();
   }
+  const existingLvElem = songTitleDiv.querySelector('.mai-tools-lv');
+  if (existingLvElem) {
+    existingLvElem.remove();
+  }
   const lvElem = document.createElement('div');
-  lvElem.className = 'f_r'; // float: right
+  lvElem.className = 'f_r mai-tools-lv'; // float: right
   lvElem.append('Lv ' + chartLv);
   lvElem.style.color = getDifficultyTextColor(diff);
   songTitleDiv.append(lvElem);

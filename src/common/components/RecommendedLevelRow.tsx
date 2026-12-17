@@ -1,12 +1,14 @@
 import {getMaimaiSongsLink} from '../arcade-songs';
 import {GameRegion} from '../game-region';
-import {GameVersion} from '../game-version';
+import {GameVersion, LATEST_VERSION} from '../game-version';
 import {getOfficialLevel} from '../level-helper';
 import {RecommendedLevel} from '../rank-functions';
 
 interface Props {
   gameRegion?: GameRegion;
   gameVer?: GameVersion;
+  minGameVer?: number;
+  maxGameVer?: GameVersion;
   rankTitle: string;
   recLv: RecommendedLevel;
   includeOldVersions?: boolean;
@@ -15,18 +17,29 @@ interface Props {
 export const RecommendedLevelRow = ({
   gameRegion,
   gameVer,
+  minGameVer,
+  maxGameVer,
   rankTitle,
   recLv,
   includeOldVersions,
 }: Props) => {
-  const officialLv = getOfficialLevel(gameVer, recLv.lv);
+  const effectiveGameVer = gameVer ?? LATEST_VERSION;
+  const officialLv = getOfficialLevel(effectiveGameVer, recLv.lv);
   const internalLv = recLv.lv.toFixed(1);
-  const minGameVer = includeOldVersions ? 0 : gameVer;
+  const resolvedMinVer = minGameVer ?? (includeOldVersions ? 0 : gameVer);
+  const resolvedMaxVer = maxGameVer ?? effectiveGameVer;
   return (
     <tr>
       <td className="recLvCell">
         <a
-          href={getMaimaiSongsLink(internalLv, true, gameRegion, minGameVer, gameVer)}
+          href={getMaimaiSongsLink(
+            internalLv,
+            true,
+            gameRegion,
+            resolvedMinVer,
+            resolvedMaxVer,
+            effectiveGameVer,
+          )}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -34,7 +47,14 @@ export const RecommendedLevelRow = ({
         </a>{' '}
         (
         <a
-          href={getMaimaiSongsLink(officialLv, false, gameRegion, minGameVer, gameVer)}
+          href={getMaimaiSongsLink(
+            officialLv,
+            false,
+            gameRegion,
+            resolvedMinVer,
+            resolvedMaxVer,
+            effectiveGameVer,
+          )}
           target="_blank"
           rel="noopener noreferrer"
         >

@@ -55,7 +55,7 @@ export function getDifficultyByName(cn: string): Difficulty {
 
 export function getDifficultyForRecord(row: HTMLElement): Difficulty {
   const diffImg = row.querySelector('.playlog_top_container img.playlog_diff') as HTMLImageElement;
-  const src = diffImg.src;
+  const src = diffImg.src.replace(/\?ver=.*$/, '');
   const d = src.substring(src.lastIndexOf('_') + 1, src.lastIndexOf('.'));
   return getDifficultyByName(d);
 }

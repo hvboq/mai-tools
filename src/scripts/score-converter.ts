@@ -156,7 +156,7 @@ declare global {
   function getSyncResult(e: HTMLElement) {
     const src = (
       e.querySelector('.playlog_result_innerblock > img:nth-child(3)') as HTMLImageElement
-    ).src;
+    ).src.replace(/\?ver=.*$/, '');
     const title = src.substring(src.lastIndexOf('/') + 1, src.lastIndexOf('.'));
     switch (title) {
       case 'fs':
@@ -164,8 +164,10 @@ declare global {
       case 'fsplus':
         return 'FS+';
       case 'fsd':
+      case 'fdx':
         return 'FSD';
       case 'fsdplus':
+      case 'fdxplus':
         return 'FSD+';
     }
     return null;

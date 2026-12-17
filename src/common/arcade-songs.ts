@@ -9,10 +9,11 @@ export function getMaimaiSongsLink(
   gameRegion?: GameRegion,
   minGameVer?: number,
   maxGameVer: GameVersion = LATEST_VERSION,
+  levelGameVer: GameVersion = maxGameVer,
 ) {
   const q = new URLSearchParams();
 
-  level = level.replace('+', maxGameVer > GameVersion.BUDDiES ? '.6' : '.7');
+  level = level.replace('+', levelGameVer > GameVersion.BUDDiES ? '.6' : '.7');
   q.set('maxLevelValue', level);
   q.set('minLevelValue', level);
   if (useInternalLevel) {
@@ -28,7 +29,9 @@ export function getMaimaiSongsLink(
     while (minGameVer <= maxGameVer) {
       // Arcade-songs uses "maimaiでらっくす" instead of "でらっくす" for version name.
       const versionName = getVersionName(minGameVer).replace(/^でらっくす/, 'maimaiでらっくす');
-      versions.push(versionName);
+      if (versionName) {
+        versions.push(versionName);
+      }
       minGameVer++;
     }
     q.set('versions', versions.join('|'));

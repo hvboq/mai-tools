@@ -15,7 +15,7 @@ function getRecordsPerLevel(
   records: ReadonlyArray<ChartRecord>,
   getMapKey: (level: number) => string,
 ): Map<string, ChartRecord[]> {
-  const levels = records.map((r) => r.level);
+  const levels = records.map((r) => Math.abs(r.level));
   levels.sort(compareNumber);
   levels.reverse();
   const recordsPerLevel = new Map<string, ChartRecord[]>();
@@ -26,7 +26,7 @@ function getRecordsPerLevel(
     }
   }
   for (const r of records) {
-    const lvText = getMapKey(r.level);
+    const lvText = getMapKey(Math.abs(r.level));
     recordsPerLevel.get(lvText).push(r);
   }
   return recordsPerLevel;

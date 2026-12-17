@@ -25,6 +25,27 @@ export interface SongProperties extends BasicSongProps {
   regionOverrides?: Record<string, RegionOverride>;
 }
 
+function mergeLevels(
+  existingLv: ReadonlyArray<number>,
+  updateLv: ReadonlyArray<number>,
+): number[] {
+  const levels = existingLv.map((oldLevel, i) => {
+    const newLevel = updateLv[i];
+    // NaN > 0 will evaluate to false
+    return typeof newLevel === 'number' && newLevel > 0 ? newLevel : oldLevel;
+  });
+  for (let i = existingLv.length; i < updateLv.length; i++) {
+    const newLevel = updateLv[i];
+    if (typeof newLevel === 'number' && newLevel > 0) {
+      while (levels.length < i) {
+        levels.push(0);
+      }
+      levels.push(newLevel);
+    }
+  }
+  return levels;
+}
+
 export class SongDatabase {
   constructor(
     readonly gameVer: GameVersion = null,
@@ -34,6 +55,17 @@ export class SongDatabase {
     private standardMap: Map<string, SongProperties> = new Map(),
     private nameByIco: Map<string, string> = new Map()
   ) {}
+
+  clone(): SongDatabase {
+    return new SongDatabase(
+      this.gameVer,
+      this.region,
+      this.verbose,
+      new Map(this.dxMap),
+      new Map(this.standardMap),
+      new Map(this.nameByIco),
+    );
+  }
 
   insertOrUpdateSong(song: SongProperties) {
     if (this.updateSong(song)) {
@@ -51,24 +83,27 @@ export class SongDatabase {
       console.warn(`Will ignore ${song}`);
       return;
     }
+    let storedSong = song;
     if (song.regionOverrides && song.regionOverrides[this.region]) {
       const regionOverride = song.regionOverrides[this.region];
+      storedSong = {...song};
       if (regionOverride.debut >= 0) {
-        song.debut = regionOverride.debut;
+        storedSong.debut = regionOverride.debut;
       }
       if (Array.isArray(regionOverride.lv)) {
-        song.lv = song.lv.map((lvItem, idx) =>
-          regionOverride.lv[idx] > 0 ? regionOverride.lv[idx] : lvItem
-        );
+        storedSong.lv = mergeLevels(storedSong.lv, regionOverride.lv);
       }
     }
-    map.set(key, song);
+    map.set(key, storedSong);
   }
 
   /**
    * @return true if song prop is successfully updated.
    */
   updateSong(update: Partial<SongProperties>): boolean {
+    if (!update) {
+      return false;
+    }
     const map = update.dx === ChartType.DX ? this.dxMap : this.standardMap;
     const key = map.has(update.name) ? update.name : getSongNickname(update.name, update.genre);
     const existing = map.get(key);
@@ -78,16 +113,24 @@ export class SongDatabase {
 
     let levels = existing.lv;
     if (update.lv instanceof Array) {
-      levels = existing.lv.map((oldLevel, i) => {
-        const newLevel = update.lv[i];
-        // NaN > 0 will evaluate to false
-        return typeof newLevel === 'number' && newLevel > 0 ? newLevel : oldLevel;
-      });
+      levels = mergeLevels(existing.lv, update.lv);
     }
     if (update.ico) {
       this.nameByIco.set(update.ico, key);
     }
-    map.set(key, {...existing, ...update, lv: levels});
+    const definedUpdate: Partial<SongProperties> = {};
+    for (const [prop, val] of Object.entries(update)) {
+      if (val !== undefined) {
+        (definedUpdate as Record<string, unknown>)[prop] = val;
+      }
+    }
+    map.set(key, {
+      ...existing,
+      ...definedUpdate,
+      genre: update.genre || existing.genre,
+      ico: update.ico || existing.ico,
+      lv: levels,
+    });
     return true;
   }
 

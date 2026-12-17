@@ -46,8 +46,8 @@ import {performLocalization} from './localizePage';
     }
 
     const pctPerNoteType = new Map<string, number>();
-    const pctPerTap = (100 * 500) / totalBaseScore;
-    const bonusPctPerBreak = 1 / countPerType.break;
+    const pctPerTap = totalBaseScore > 0 ? (100 * 500) / totalBaseScore : 0;
+    const bonusPctPerBreak = countPerType.break > 0 ? 1 / countPerType.break : 0;
     pctPerNoteType.set('tap', pctPerTap);
     pctPerNoteType.set('hold', pctPerTap * 2);
     pctPerNoteType.set('slide', pctPerTap * 3);
@@ -55,7 +55,8 @@ import {performLocalization} from './localizePage';
     pctPerNoteType.set('breakDx', pctPerTap * 5 + bonusPctPerBreak);
     pctPerNoteType.set('break', pctPerTap * 5.2);
 
-    let finaleMaxAchv = (100 * 100 * countPerType.break) / totalBaseScore;
+    let finaleMaxAchv =
+      totalBaseScore > 0 ? (100 * 100 * countPerType.break) / totalBaseScore : 0;
     finaleMaxAchv = Math.floor(finaleMaxAchv * 100) / 100;
     finaleMaxAchv += 100;
 
@@ -66,7 +67,10 @@ import {performLocalization} from './localizePage';
     return textLine.trim().replace(/\s+/g, '-');
   }
 
-  function parseNumArrayFromText(line: string, fallback: number[]): number[] {
+  function parseNumArrayFromText(line: string | undefined, fallback: number[]): number[] {
+    if (!line) {
+      return fallback;
+    }
     const textArr = line.match(/\d+/g);
     return textArr ? textArr.map((num) => parseInt(num, 10)) : fallback;
   }
@@ -135,14 +139,17 @@ import {performLocalization} from './localizePage';
 
   function parseJudgement(text: string): number[][] {
     let lines = text.split('_');
-    if (lines.length < 5) {
+    if (lines.length < 4) {
       lines = text.split('\n');
     }
-    const breakJ = parseNumArrayFromText(lines.pop(), undefined);
+    if (lines.length < 4) {
+      return [];
+    }
+    const breakJ = parseNumArrayFromText(lines.pop(), ZERO_JUDGEMENT);
     // zeroJ is a placeholder for non-existent note types
     const zeroJ = ZERO_JUDGEMENT.slice(0, breakJ.length);
 
-    const touchJ = parseNumArrayFromText(lines.pop(), undefined);
+    const touchJ = lines.length >= 4 ? parseNumArrayFromText(lines.pop(), undefined) : undefined;
     const slideJ = parseNumArrayFromText(lines.pop(), zeroJ);
     const holdJ = parseNumArrayFromText(lines.pop(), zeroJ);
     const tapJ = parseNumArrayFromText(lines.pop(), zeroJ);

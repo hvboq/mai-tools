@@ -57,7 +57,7 @@ export function validateGameVersion(
   maxVer: GameVersion = LATEST_VERSION,
 ): GameVersion {
   const numVer = typeof ver === 'string' ? parseInt(ver) : ver;
-  if (!ver || isNaN(numVer)) {
+  if (ver == null || ver === '' || isNaN(numVer)) {
     return maxVer;
   }
   if (numVer >= minVer && numVer <= maxVer) {
@@ -67,5 +67,5 @@ export function validateGameVersion(
 }
 
 export function getVersionName(ver: GameVersion) {
-  return VERSION_NAMES[ver];
+  return VERSION_NAMES[ver] ?? '';
 }

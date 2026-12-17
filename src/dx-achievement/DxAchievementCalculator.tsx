@@ -62,15 +62,10 @@ export const DxAchievementCalculator = () => {
   const handleChangeTotalScore = useCallback(
     (evt: SyntheticEvent<HTMLInputElement>) => {
       const value = parseInt(evt.currentTarget.value);
-      if (value > 0) {
-        switch (evt.currentTarget.name) {
-          case 'totalScore':
-            setTotalScore(value);
-            break;
-          case 'breakScore':
-            setBreakScore(value);
-            break;
-        }
+      if (evt.currentTarget.name === 'totalScore' && value > 0) {
+        setTotalScore(value);
+      } else if (evt.currentTarget.name === 'breakScore' && value >= 0) {
+        setBreakScore(value);
       }
     },
     [setTotalScore, setBreakScore],

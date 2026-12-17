@@ -138,7 +138,7 @@ function calculateApFcStatus(
 ) {
   if (totalJudgements.miss) {
     return null;
-  } else if (finaleBorder.get('AP+') === 0) {
+  } else if (finaleBorder.get('SSS+') === 0) {
     return 'AP+';
   } else if (totalJudgements.good) {
     return 'FC';
@@ -155,7 +155,7 @@ function getNextRankEntry(
 ) {
   const achv = isDxMode ? achievement : props.finaleAchievement;
   if (isDxMode) {
-    if (achv === 101) {
+    if (isNaN(achv) || achv >= 101) {
       return undefined;
     } else if (achv >= 100.5) {
       return {
@@ -163,7 +163,11 @@ function getNextRankEntry(
         diff: 101 - achv,
       };
     }
-    const nextRankDef = getRankDefinitions()[getRankIndexByAchievement(achv) - 1];
+    const rankIdx = getRankIndexByAchievement(achv);
+    if (rankIdx <= 0) {
+      return undefined;
+    }
+    const nextRankDef = getRankDefinitions()[rankIdx - 1];
     return {
       title: nextRankDef.title,
       diff: nextRankDef.minAchv - achv,

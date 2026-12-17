@@ -80,26 +80,26 @@ export function getCandidateCharts(
   }
   for (let i = 0; i < topCount; i++) {
     const record = records[i];
-    if (requiredLv && (record.level < requiredLv.minLv || record.level > requiredLv.maxLv))
+    const positiveLv = Math.abs(record.level);
+    if (requiredLv && (positiveLv < requiredLv.minLv || positiveLv > requiredLv.maxLv))
       continue;
     const target = getNextRating(includeAllPerfect, record, Math.floor(record.rating));
     if (!target) {
       continue;
     }
-    record.target = target;
-    candidates.push(record);
+    candidates.push({...record, target});
   }
   const minRating = Math.floor(records[topCount - 1].rating);
   for (let i = topCount; i < records.length; i++) {
     const record = records[i];
-    if (requiredLv && (record.level < requiredLv.minLv || record.level > requiredLv.maxLv))
+    const positiveLv = Math.abs(record.level);
+    if (requiredLv && (positiveLv < requiredLv.minLv || positiveLv > requiredLv.maxLv))
       continue;
     const target = getNextRating(includeAllPerfect, record, minRating);
     if (!target) {
       continue;
     }
-    record.target = target;
-    candidates.push(record);
+    candidates.push({...record, target});
     if (candidates.length >= count) {
       break;
     }
@@ -148,15 +148,15 @@ export function getNotPlayedCharts(
       // but just want to stay safe.
       const diff = DIFFICULTIES[Math.min(index, DIFFICULTIES.length - 1)];
       const key = getSheetIdForDxRatingNet(s.name, s.genre, s.dx, diff);
-      if (playedCharts.has(key) || positiveLv < easiestLv || positiveLv > hardestLv) {
-        continue; // skip played, too easy, or too hard charts
+      if (!positiveLv || playedCharts.has(key) || positiveLv < easiestLv || positiveLv > hardestLv) {
+        continue; // skip non-existent, played, too easy, or too hard charts
       }
       const record: ChartRecordWithRating = {
         songName: s.name,
         version: s.debut,
         difficulty: diff,
         level,
-        genre: '',
+        genre: s.genre,
         chartType: s.dx,
         rankTitle: '',
         rating: 0,

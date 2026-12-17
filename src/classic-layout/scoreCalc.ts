@@ -169,7 +169,7 @@ export function calculateScoreInfo(
   // Figure out percentage per note
   const pctPerNoteType = new Map();
   const pctPerTap = 500 / scorePerPercentage;
-  const bonusPctPerBreak = 1 / totalBreakCount;
+  const bonusPctPerBreak = totalBreakCount > 0 ? 1 / totalBreakCount : 0;
   pctPerNoteType.set('tap', pctPerTap);
   pctPerNoteType.set('hold', pctPerTap * 2);
   pctPerNoteType.set('slide', pctPerTap * 3);

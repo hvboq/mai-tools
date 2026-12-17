@@ -17,6 +17,9 @@ function compareSongsByNumAttr(
   b: ChartRecordWithRating,
   f: RecordNumberProp,
 ) {
+  if (f === 'level') {
+    return compareNumbers(Math.abs(a.level), Math.abs(b.level));
+  }
   return compareNumbers(a[f], b[f]);
 }
 

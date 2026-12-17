@@ -4,14 +4,15 @@ import {getRankByAchievement, getRankDefinitions, RANK_SSS_PLUS, RankDef} from '
 import {SongProperties} from './song-props';
 
 export function calculateRatingRange(lv: number, rank: RankDef) {
+  const positiveLv = Math.abs(lv);
   const rankDefs = getRankDefinitions();
   const idx = rankDefs.indexOf(rank);
-  const minRating = Math.floor(lv * rank.minAchv * rank.factor);
+  const minRating = Math.floor(positiveLv * rank.minAchv * rank.factor);
   if (rank.maxAchv && rank.maxFactor) {
-    return [minRating, Math.floor(lv * rank.maxAchv * rank.maxFactor)];
+    return [minRating, Math.floor(positiveLv * rank.maxAchv * rank.maxFactor)];
   }
   const maxAchv = idx >= 1 ? rankDefs[idx - 1].minAchv - 0.0001 : rank.minAchv;
-  return [minRating, Math.floor(lv * maxAchv * rank.factor)];
+  return [minRating, Math.floor(positiveLv * maxAchv * rank.factor)];
 }
 
 export function calculateFullRating(
@@ -22,7 +23,7 @@ export function calculateFullRating(
   let allLvs: number[] = [];
   for (const song of songs) {
     allLvs = allLvs.concat(
-      song.lv.filter((lv) => typeof lv === 'number').map((lv) => Math.abs(lv)),
+      song.lv.filter((lv) => typeof lv === 'number' && lv !== 0).map((lv) => Math.abs(lv)),
     );
   }
   allLvs.sort(compareNumber);
@@ -32,7 +33,7 @@ export function calculateFullRating(
     totalRating += Math.floor(lv * RANK_SSS_PLUS.minAchv * RANK_SSS_PLUS.factor);
   }
   // Since CiRCLE, All Perfect adds 1 point.
-  return gameVer >= GameVersion.CiRCLE ? totalRating + count : totalRating;
+  return gameVer >= GameVersion.CiRCLE ? totalRating + topLvs.length : totalRating;
 }
 
 export function getAvg(sum: number, count: number) {

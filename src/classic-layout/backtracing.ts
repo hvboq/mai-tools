@@ -110,7 +110,9 @@ export function walkBreakDistributions(
           basePercentagePerBreak;
         bonusAchievementSum += count * BREAK_BONUS_MULTIPLIER.get(judgement)!;
       });
-      playerAchievement += bonusAchievementSum / totalCount;
+      if (totalCount > 0) {
+        playerAchievement += bonusAchievementSum / totalCount;
+      }
       remainingAchievement -= playerAchievement;
       if (Math.abs(remainingAchievement) < 0.0001) {
         validBreakDistributions.push(new Map(breakDistribution));
