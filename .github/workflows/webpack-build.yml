@@ -5,10 +5,10 @@ on:
     branches: ['gh-pages']
   workflow_call:
 
+permissions:
+  contents: read
+
 env:
-  UPSTREAM_REPOSITORY: myjian/mai-tools
-  UPSTREAM_REF: gh-pages
-  MAI_TOOLS_ALLOWED_ORIGIN: https://hvboq.github.io
   MAI_TOOLS_HOSTED_BASE_URL: https://hvboq.github.io/mai-tools
 
 jobs:
@@ -16,42 +16,47 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out distribution repository
-        uses: actions/checkout@v7
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: distribution
-
-      - name: Check out upstream source
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ env.UPSTREAM_REPOSITORY }}
-          ref: ${{ env.UPSTREAM_REF }}
-          path: upstream-source
+          persist-credentials: false
 
       - name: Setup node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: upstream-source/package-lock.json
 
-      - name: Prepare upstream source
-        working-directory: distribution
-        run: node scripts/prepare-upstream-source.mjs "$GITHUB_WORKSPACE/upstream-source"
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: |
+          node --test tests/security.test.mjs
+          if [ -f tests/bugs.test.mjs ]; then
+            node --test tests/bugs.test.mjs
+          fi
 
       - name: Build
-        working-directory: upstream-source
-        run: |
-          npm ci
-          npm run build
+        run: npm run build
 
       - name: Validate hosted bundle
-        working-directory: upstream-source
         run: |
-          grep -q "$MAI_TOOLS_HOSTED_BASE_URL" build/scripts/all-in-one.js
-          ! grep -q "https://myjian.github.io/mai-tools" build/scripts/all-in-one.js
+          if ! grep -Fq "$MAI_TOOLS_HOSTED_BASE_URL" build/scripts/all-in-one.js; then
+            echo "Expected hosted base URL not found in build/scripts/all-in-one.js: $MAI_TOOLS_HOSTED_BASE_URL" >&2
+            exit 1
+          fi
+          for forbidden in "https://myjian.github.io" "https://cdpn.io" "http://localhost:8080"; do
+            if grep -Fq "$forbidden" build/scripts/all-in-one.js; then
+              echo "Forbidden origin found in build/scripts/all-in-one.js: $forbidden" >&2
+              exit 1
+            fi
+          done
 
       - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: upstream-source/build/
+          path: build/
