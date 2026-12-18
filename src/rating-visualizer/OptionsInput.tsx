@@ -53,6 +53,9 @@ export const OptionsInput = memo(
         const newMinLv = evt.currentTarget.value;
         const minLvIdx = LEVELS.indexOf(newMinLv);
         const maxLvIdx = LEVELS.indexOf(maxLv);
+        if (minLvIdx < 0 || maxLvIdx < 0) {
+          return;
+        }
         onSetRange(newMinLv, LEVELS[Math.min(minLvIdx, maxLvIdx)]);
       },
       [maxLv, onSetRange],
@@ -63,6 +66,9 @@ export const OptionsInput = memo(
         const newMaxLv = evt.currentTarget.value;
         const minLvIdx = LEVELS.indexOf(minLv);
         const maxLvIdx = LEVELS.indexOf(newMaxLv);
+        if (minLvIdx < 0 || maxLvIdx < 0) {
+          return;
+        }
         onSetRange(LEVELS[Math.max(minLvIdx, maxLvIdx)], newMaxLv);
       },
       [minLv, onSetRange],

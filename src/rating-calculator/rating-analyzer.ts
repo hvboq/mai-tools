@@ -1,5 +1,6 @@
 import {ChartRecord} from '../common/chart-record';
 import {ChartType} from '../common/chart-type';
+import {Difficulty} from '../common/difficulties';
 import {GameRegion} from '../common/game-region';
 import {GameVersion} from '../common/game-version';
 import {getRankTitle} from '../common/rank-functions';
@@ -73,7 +74,11 @@ export function analyzePlayerRating(
   const oldChartRecords = [];
   const removedSongs = getRemovedSongs(gameRegion, gameVer);
   for (const record of playerScores) {
-    if (removedSongs.includes(record.songName)) {
+    if (
+      record.difficulty === Difficulty.UTAGE ||
+      record.chartType === ChartType.UTAGE ||
+      removedSongs.includes(record.songName)
+    ) {
       continue;
     }
     const songProps = songDb.getSongProperties(record.songName, record.genre, record.chartType);

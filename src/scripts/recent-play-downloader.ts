@@ -10,7 +10,7 @@ import {getDisplayLv} from '../common/level-helper';
 import {addLvToSongTitle, fetchGameVersion, removeScrollControl} from '../common/net-helpers';
 import {getPlayRecordFromRow, PlayRecord} from '../common/play-history';
 import {sanitizeCssImageUrl} from '../common/security';
-import {getSongNicknameWithChartType} from '../common/song-name-helper';
+import {getSongNickname, getSongNicknameWithChartType} from '../common/song-name-helper';
 import {loadSongDatabase, SongDatabase} from '../common/song-props';
 
 type Options = {
@@ -267,7 +267,7 @@ enum Column {
     const nameRecordMap = new Map();
     records.forEach((r) => {
       if (r.isNewRecord) {
-        const mapKey = r.songName + '\t' + r.chartType + '\t' + r.difficulty;
+        const mapKey = getSongNickname(r.songName, r.genre) + '\t' + r.chartType + '\t' + r.difficulty;
         nameRecordMap.delete(mapKey);
         nameRecordMap.set(mapKey, r);
       }

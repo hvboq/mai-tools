@@ -48,15 +48,22 @@ export function PlateProgressDetail(props: Props) {
     );
     playerScores
       .filter((record) => {
+        if (record.difficulty === Difficulty.UTAGE) {
+          return false;
+        }
         const nickname = getSongNickname(record.songName, record.genre);
         if (record.difficulty === Difficulty.ReMASTER) {
           return record.chartType === ChartType.STANDARD
             ? remasterSongs.std.has(nickname)
-            : remasterSongs.dx.has(nickname);
+            : record.chartType === ChartType.DX
+              ? remasterSongs.dx.has(nickname)
+              : false;
         }
         return record.chartType === ChartType.STANDARD
           ? allSongs.std.has(nickname)
-          : allSongs.dx.has(nickname);
+          : record.chartType === ChartType.DX
+            ? allSongs.dx.has(nickname)
+            : false;
       })
       .forEach((record) => {
         for (const plateType of Object.keys(versionInfo.plate_name)) {

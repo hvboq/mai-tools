@@ -24,7 +24,10 @@ function getRecordsPerDifficulty(records: ReadonlyArray<ChartRecord>) {
     });
   }
   for (const r of records) {
-    recordsPerDifficulty.get(r.difficulty)[r.chartType] += 1;
+    const entry = recordsPerDifficulty.get(r.difficulty);
+    if (entry) {
+      entry[r.chartType] += 1;
+    }
   }
   return recordsPerDifficulty;
 }

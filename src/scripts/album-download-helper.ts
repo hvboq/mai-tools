@@ -68,11 +68,21 @@ import {sanitizeFilename} from '../common/security';
     // Enable right click
     d.body.oncontextmenu = null;
 
-    const rows = Array.from(d.getElementsByClassName('black_block')).map((r) => r.parentElement);
+    const rows = Array.from(d.getElementsByClassName('black_block'))
+      .map((r) => r.parentElement)
+      .filter((row): row is HTMLElement => row != null);
     for (const row of rows) {
-      const photoLink = await getPhotoLink(row);
-      const filename = getFileName(row);
-      addLinkToSongname(row, photoLink, filename);
+      const songnameBlock = row.getElementsByClassName('black_block')[0];
+      if (!songnameBlock || songnameBlock.getElementsByTagName('a').length) {
+        continue;
+      }
+      try {
+        const filename = getFileName(row);
+        const photoLink = await getPhotoLink(row);
+        addLinkToSongname(row, photoLink, filename);
+      } catch (err) {
+        console.warn(err);
+      }
     }
   }
   main();

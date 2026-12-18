@@ -183,7 +183,7 @@ import {performLocalization} from './localizePage';
           judgements.length <= JUDGEMENTS_LEN
         ) {
           let noteDetails = trimSpaces(currentLine);
-          for (let i = 0; i < DX_NOTE_TYPES.length - 1; i++) {
+          for (let i = 0; i < DX_NOTE_TYPES.length - 1 && lines.length > 0; i++) {
             noteDetails = trimSpaces(lines.pop()) + '_' + noteDetails;
           }
           query.set(QueryParam.NoteDetails, noteDetails);
@@ -193,7 +193,10 @@ import {performLocalization} from './localizePage';
       const achievementMatch = currentLine.match(/(\d+\.\d+)%/);
       if (achievementMatch) {
         query.set(QueryParam.Achievement, achievementMatch[1]);
-        query.set(QueryParam.SongTitle, lines.pop());
+        const titleLine = lines.pop();
+        if (titleLine != null && titleLine.trim().length > 0) {
+          query.set(QueryParam.SongTitle, titleLine);
+        }
         continue;
       }
       const trackIndex = currentLine.indexOf('TRACK 0');
@@ -202,7 +205,10 @@ import {performLocalization} from './localizePage';
           QueryParam.Track,
           'TRACK ' + currentLine.substring(trackIndex + 7, trackIndex + 8)
         );
-        query.set(QueryParam.Date, String(getEpochTimeFromText(currentLine)));
+        const epochTime = getEpochTimeFromText(currentLine);
+        if (!isNaN(epochTime)) {
+          query.set(QueryParam.Date, String(epochTime));
+        }
       }
     }
     if (

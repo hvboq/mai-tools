@@ -35,7 +35,7 @@ export function getMyDxScoreInfo(row: HTMLElement): {
   const textNode = dxScoreNodes[dxScoreNodes.length - 1];
   const scoreSegments =
     textNode instanceof Text
-      ? textNode.wholeText.split('/').map((segment) => segment.replace(',', '').trim())
+      ? textNode.wholeText.split('/').map((segment) => segment.replace(/,/g, '').trim())
       : [];
   if (scoreSegments.length !== 2) {
     return null;
@@ -43,7 +43,7 @@ export function getMyDxScoreInfo(row: HTMLElement): {
   try {
     const playerScore = parseInt(scoreSegments[0]);
     const maxScore = parseInt(scoreSegments[1]);
-    if (isNaN(playerScore) || isNaN(maxScore)) {
+    if (isNaN(playerScore) || isNaN(maxScore) || maxScore <= 0) {
       throw new Error(`failed to parse DX score. Input was ${JSON.stringify(scoreSegments)}`);
     }
     const ratio = playerScore / maxScore;

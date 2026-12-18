@@ -154,24 +154,24 @@ type FriendInfo = {
     ) {
       const elem = document.querySelector('.friend_vs_friend_block') as HTMLElement;
       const idx = new URLSearchParams(location.search).get('idx');
-      const info = {idx, name: getPlayerName(elem), grade: '', page: FriendPage.FRIEND_VS};
-      if (idx) {
+      if (elem && idx) {
+        const info = {idx, name: getPlayerName(elem), grade: '', page: FriendPage.FRIEND_VS};
         friends_cache.set(idx, info);
+        insertAnalyzeButton(gameVer, info, elem);
       }
-      insertAnalyzeButton(gameVer, info, elem);
     } else if (location.pathname.includes('/friend/friendDetail/')) {
       const elem = document.querySelector('.see_through_block') as HTMLElement;
       const idx = new URLSearchParams(location.search).get('idx');
-      const info = {
-        idx,
-        name: getPlayerName(elem),
-        grade: getPlayerGrade(elem),
-        page: FriendPage.FRIEND_DETAIL,
-      };
-      if (idx) {
+      if (elem && idx) {
+        const info = {
+          idx,
+          name: getPlayerName(elem),
+          grade: getPlayerGrade(elem),
+          page: FriendPage.FRIEND_DETAIL,
+        };
         friends_cache.set(idx, info);
+        insertAnalyzeButton(gameVer, info, elem);
       }
-      insertAnalyzeButton(gameVer, info, elem);
     } else {
       const list = Array.from(
         d.querySelectorAll('img.friend_favorite_icon') as NodeListOf<HTMLImageElement>

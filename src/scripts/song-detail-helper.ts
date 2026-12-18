@@ -21,14 +21,25 @@ type Cache = {
       // do not run this function twice
       return;
     }
+    const scoreText = Array.from(row.childNodes)
+      .filter((n) => n !== label)
+      .map((n) => n.textContent)
+      .join('');
+    const scoreSegments = scoreText
+      .split('/')
+      .map((t) => parseInt(t.replace(/,/g, '').trim(), 10));
+    if (scoreSegments.length !== 2) {
+      return;
+    }
+    const [playerDxScore, maxDxScore] = scoreSegments;
+    if (isNaN(playerDxScore) || isNaN(maxDxScore) || maxDxScore <= 0) {
+      return;
+    }
     label.remove();
 
-    const [playerDxScore, maxDxScore] = row.textContent
-      .split('/')
-      .map((t) => parseInt(t.replace(',', '').trim()));
     const dxScoreRatio = playerDxScore / maxDxScore;
-    const dxStar =
-      getDxStarText(determineDxStar(dxScoreRatio), true) + ` (${(dxScoreRatio * 100).toFixed(1)}%)`;
+    const dxPct = (Math.floor((playerDxScore * 1000) / maxDxScore) / 10).toFixed(1);
+    const dxStar = getDxStarText(determineDxStar(dxScoreRatio), true) + ` (${dxPct}%)`;
     const dxStarBlock = d.createElement('div');
     dxStarBlock.className = 'f_l';
     dxStarBlock.append(dxStar);
@@ -63,6 +74,9 @@ type Cache = {
         return;
       }
       const levelElement = getLevelElement(row as HTMLElement);
+      if (!levelElement) {
+        return;
+      }
       saveInLv(levelElement, coalesceInLv(gameVer, levelElement, idx, props));
     });
   }

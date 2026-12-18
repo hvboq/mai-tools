@@ -9,10 +9,10 @@ import {calculateScoreInfo} from '../scoreCalc';
 import {
   FullNoteType,
   Judgement,
+  NoteJudgementCounts,
   NoteType,
   ScoreInfo,
   ScorePerType,
-  StrictJudgement,
 } from '../types';
 import {AchievementInfo} from './AchievementInfo';
 import {DateAndPlace} from './DateAndPlace';
@@ -30,7 +30,7 @@ interface ScorePageProps {
   songTitle: string;
   songImgSrc?: string;
   achievement: number;
-  noteJudgements: Map<NoteType, Record<StrictJudgement, number>>;
+  noteJudgements: Map<NoteType, NoteJudgementCounts>;
   difficulty?: string;
   track: string;
   date: string;

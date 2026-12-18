@@ -49,6 +49,9 @@ export async function fetchGameVersion(
 
 export function getEpochTimeFromText(datetimeStr: string): number {
   const m = datetimeStr.match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/);
+  if (!m) {
+    return NaN;
+  }
   const date = new Date(
     parseInt(m[1]),
     parseInt(m[2]) - 1,

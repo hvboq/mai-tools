@@ -151,7 +151,7 @@ export function getChartRecordFromPlayRecordRow(
   const genre = getSongGenreFromImg(songName, songImgSrc);
   const difficulty = getDifficulty(row);
   const props = songDb.getSongProperties(songName, genre, chartType);
-  const level = difficulty !== Difficulty.UTAGE && props ? props.lv[difficulty] : 0;
+  const level = (difficulty !== Difficulty.UTAGE && props ? props.lv[difficulty] : 0) || 0;
 
   return {
     songName,

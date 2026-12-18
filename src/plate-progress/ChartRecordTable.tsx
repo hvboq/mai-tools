@@ -74,7 +74,7 @@ export function ChartRecordTable(props: Props) {
             const nickname = getSongNickname(r.songName, r.genre);
             return (
               <ChartRecordTableRow
-                key={nickname}
+                key={`${nickname}-${r.chartType}`}
                 songNickname={nickname}
                 chartType={r.chartType}
                 done
@@ -83,13 +83,13 @@ export function ChartRecordTable(props: Props) {
             );
           })}
           <tr>
-            <th colSpan={5}>- - - - - - - -</th>
+            <th colSpan={6}>- - - - - - - -</th>
           </tr>
           {undoneRecords.map((r) => {
             const nickname = getSongNickname(r.songName, r.genre);
             return (
               <ChartRecordTableRow
-                key={nickname}
+                key={`${nickname}-${r.chartType}`}
                 songNickname={nickname}
                 chartType={r.chartType}
                 r={r}
@@ -99,7 +99,7 @@ export function ChartRecordTable(props: Props) {
           {unplayedStdSongs.map((songName) => {
             return (
               <ChartRecordTableRow
-                key={songName}
+                key={`${songName}-${ChartType.STANDARD}`}
                 songNickname={songName}
                 chartType={ChartType.STANDARD}
               />
@@ -108,7 +108,7 @@ export function ChartRecordTable(props: Props) {
           {unplayedDxSongs.map((songName) => {
             return (
               <ChartRecordTableRow
-                key={songName}
+                key={`${songName}-${ChartType.DX}`}
                 songNickname={songName}
                 chartType={ChartType.DX}
               />

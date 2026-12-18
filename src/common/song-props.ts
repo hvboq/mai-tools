@@ -127,6 +127,7 @@ export class SongDatabase {
     map.set(key, {
       ...existing,
       ...definedUpdate,
+      name: existing.name,
       genre: update.genre || existing.genre,
       ico: update.ico || existing.ico,
       lv: levels,

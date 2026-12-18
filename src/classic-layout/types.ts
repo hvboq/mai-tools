@@ -6,6 +6,7 @@ export type ScorePerType = Map<FullNoteType, {score: number | string; isMax: boo
 
 export type Judgement = 'perfect' | 'great' | 'good' | 'miss';
 export type StrictJudgement = 'cp' | Judgement;
+export type NoteJudgementCounts = Record<Judgement, number> & {cp?: number};
 
 export interface ScoreInfo {
   finaleAchievement: number;

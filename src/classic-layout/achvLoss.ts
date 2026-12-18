@@ -6,7 +6,7 @@ import {
   EMPTY_JUDGEMENT_OBJ,
   REGULAR_BASE_SCORE_MULTIPLIER,
 } from './constants';
-import {FullNoteType, Judgement, NoteType, StrictJudgement} from './types';
+import {FullNoteType, Judgement, NoteJudgementCounts, NoteType} from './types';
 
 type MapKey = Judgement | 'total';
 
@@ -15,7 +15,7 @@ function createEmptyJudgementMap(): Record<Judgement | 'total', number> {
 }
 
 export function calculateAchvLoss(
-  judgementsPerType: Map<NoteType, Record<StrictJudgement, number>>,
+  judgementsPerType: Map<NoteType, NoteJudgementCounts>,
   breakDistribution: Map<number, number>,
   scorePerPercentage: number
 ): {
