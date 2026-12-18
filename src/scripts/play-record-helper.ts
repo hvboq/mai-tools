@@ -21,13 +21,17 @@ import {fetchSongDetailPage} from '../common/util';
     const chartType = getChartType(d.body);
     if (chartType != ChartType.UTAGE) {
       const props = songDb.getSongProperties(name, genre, chartType);
-      if (props) {
-        return getDisplayLv(props.lv[diff], diff === Difficulty.UTAGE);
+      const lv = props?.lv[diff];
+      if (typeof lv === 'number' && lv !== 0) {
+        return getDisplayLv(lv, diff === Difficulty.UTAGE);
       }
     }
 
     // If magic does not work, load from maimai-NET.
     const songIdxElem = d.querySelector('input[name=idx]') as HTMLInputElement;
+    if (!songIdxElem || !songIdxElem.value) {
+      return '';
+    }
     const songDetailPage = await fetchSongDetailPage(songIdxElem.value);
     const lvElem = songDetailPage.querySelector(
       `.music_detail_table tr:nth-child(${
@@ -43,6 +47,8 @@ import {fetchSongDetailPage} from '../common/util';
   ) {
     const diff = getDifficultyForRecord(d.body);
     const lv = await fetchChartLv(diff);
-    addLvToSongTitle(d.body, diff, lv);
+    if (lv) {
+      addLvToSongTitle(d.body, diff, lv);
+    }
   }
 })(document);

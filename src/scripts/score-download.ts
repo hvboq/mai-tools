@@ -8,7 +8,7 @@ import {GameVersion, getVersionName} from '../common/game-version';
 import {getInitialLanguage, Language} from '../common/lang';
 import {getOfficialLevel} from '../common/level-helper';
 import {fetchGameVersion} from '../common/net-helpers';
-import {getRankByAchievement} from '../common/rank-functions';
+import {getRankTitle} from '../common/rank-functions';
 import {statusText} from '../common/score-fetch-progress';
 import {loadSongDatabase} from '../common/song-props';
 
@@ -135,7 +135,7 @@ import {loadSongDatabase} from '../common/song-props';
     [Field.Level]: (r, v) => getOfficialLevel(v, Math.abs(r.level)),
     [Field.InternalLevel]: (r) => (r.level > 0 ? r.level.toFixed(1) : '?'),
     [Field.Achievement]: (r) => r.achievement.toFixed(4) + '%',
-    [Field.Rank]: (r) => getRankByAchievement(r.achievement).title,
+    [Field.Rank]: (r) => getRankTitle(r.achievement),
     [Field.FcAp]: (r) => r.fcap || '-',
     [Field.Sync]: (r) => r.sync || '-',
     [Field.DxScore]: (r) => (r.dxscore ? `${r.dxscore.player}/${r.dxscore.max}` : '-'),

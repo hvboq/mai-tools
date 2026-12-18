@@ -111,16 +111,18 @@ export function calculateDxAchvFromFinaleResult(
   breakScore: number,
   breakJudgements: ReadonlyArray<number>
 ): Map<string, BreakScoreMap> {
-  const hundredAchvScore = roundFloat((totalScore / achv) * 100, 'floor', 50);
   const totalBreakCount = breakJudgements.reduce((a, b) => a + b, 0);
   if (
     achv <= 0 ||
     totalScore <= 0 ||
     breakScore < 0 ||
     breakScore > totalScore ||
-    hundredAchvScore <= 0 ||
     totalBreakCount <= 0
   ) {
+    return new Map();
+  }
+  const hundredAchvScore = Math.floor((totalScore * 100) / achv / 500 + 1e-9) * 500;
+  if (hundredAchvScore <= 0) {
     return new Map();
   }
   const breakDistributions: BreakScoreMap[] = [];

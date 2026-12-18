@@ -39,14 +39,22 @@ export function getMinConstant(gameVer: GameVersion, officialLevel: string): num
     return getMinConstant(gameVer, officialLevel.substring(0, officialLevel.length - 1));
   }
   const baseLevel = parseInt(officialLevel);
+  if (isNaN(baseLevel)) {
+    return MIN_LEVEL;
+  }
   return officialLevel.endsWith('+') ? baseLevel + getMinMinorOfPlus(gameVer) : baseLevel;
 }
 
 export function getMaxConstant(gameVer: GameVersion, officialLevel: string): number {
   if (!officialLevel) {
     return MIN_LEVEL;
+  } else if (officialLevel.endsWith('?')) {
+    return getMaxConstant(gameVer, officialLevel.substring(0, officialLevel.length - 1));
   }
   const baseLevel = parseInt(officialLevel);
+  if (isNaN(baseLevel)) {
+    return MIN_LEVEL;
+  }
   if (baseLevel >= MAX_LEVEL) {
     return MAX_LEVEL;
   }
@@ -55,14 +63,15 @@ export function getMaxConstant(gameVer: GameVersion, officialLevel: string): num
 
 export function getDisplayLv(internalLv: number, isUtage: boolean): string {
   const absLv = Math.abs(internalLv);
+  if (!Number.isFinite(absLv) || absLv === 0) {
+    return '?';
+  }
   if (isUtage) {
     return getOfficialLevel(GameVersion.BUDDiES_PLUS, absLv) + '?';
   }
   const lvIsPrecise = internalLv > 0;
   if (lvIsPrecise) {
     return absLv.toFixed(1);
-  } else if (absLv === 0) {
-    return '?';
   }
   return absLv.toFixed(1) + '~';
 }

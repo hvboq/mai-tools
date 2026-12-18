@@ -63,6 +63,10 @@ function processRow(
     if (!achievement) {
       return;
     }
+    const parsedAchievement = parseFloat(achievement);
+    if (isNaN(parsedAchievement)) {
+      return;
+    }
     const songName = getSongName(row);
     const chartType = getChartType(row);
     const props = songDb.getSongProperties(songName, state.genre, chartType);
@@ -76,7 +80,7 @@ function processRow(
       difficulty,
       chartType,
       level,
-      achievement: parseFloat(achievement),
+      achievement: parsedAchievement,
       fcap: getApFcStatus(row, true),
     };
   }
@@ -221,8 +225,9 @@ export async function fetchFriendScoresFull(
     const dxScoreRows = dxScoreVsDom.querySelectorAll(
       '.main_wrapper.t_c .m_15'
     ) as NodeListOf<HTMLElement>;
+    const dxState = {genre: ''};
     const dxScoreRecordsWithNull = Array.from(dxScoreRows).map((row) =>
-      processDxScoreRow(row, difficulty, state)
+      processDxScoreRow(row, difficulty, dxState)
     );
     addDxStarInfoToRecords(recordsWithNull, dxScoreRecordsWithNull);
   }

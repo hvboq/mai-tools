@@ -11,7 +11,7 @@ import {
   sanitizeImageDataUrl,
 } from '../../common/security';
 import {parseJudgements} from '../parser';
-import {NoteType, StrictJudgement} from '../types';
+import {NoteJudgementCounts, NoteType} from '../types';
 import {CreditInfo} from './CreditInfo';
 import {PageFooter} from './PageFooter';
 import {PageTitle} from './PageTitle';
@@ -75,7 +75,7 @@ function parseQueryParams(qp: URLSearchParams, dft = defaultPlayRecord): PlayRec
 interface PlayRecord {
   songTitle: string;
   achievement: number;
-  noteJudgements: Map<NoteType, Record<StrictJudgement, number>>;
+  noteJudgements: Map<NoteType, NoteJudgementCounts>;
   difficulty: string | undefined;
   track: string;
   date: string;

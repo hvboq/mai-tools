@@ -15,20 +15,30 @@ import {
 import {getRankDefinitions} from '../common/rank-functions';
 import {loadUserPreference, saveUserPreference, UserPreference} from '../common/user-preference';
 import {MultiplierTable} from './MultiplierTable';
-import {OptionsInput} from './OptionsInput';
+import {LEVELS, OptionsInput} from './OptionsInput';
 import {DisplayValue, RatingTable} from './RatingTable';
 import {RatingVisualizer} from './RatingVisualizer';
 import {RecommendedLevels} from './RecommendedLevels';
 
 export const RootComponent = memo(() => {
   const lang = getInitialLanguage();
-  const [minLv, setMinLv] = useState(() => loadUserPreference(UserPreference.MinLv) || '10');
-  const [minRank, setMinRank] = useState(() => loadUserPreference(UserPreference.MinRank) || 'SS');
-  const [maxLv, setMaxLv] = useState(() => loadUserPreference(UserPreference.MaxLv) || '14+');
+  const allRanks = getRankDefinitions();
+  const [minLv, setMinLv] = useState(() => {
+    const saved = loadUserPreference(UserPreference.MinLv);
+    return saved && LEVELS.includes(saved) ? saved : '10';
+  });
+  const [minRank, setMinRank] = useState(() => {
+    const saved = loadUserPreference(UserPreference.MinRank);
+    return saved && allRanks.some((r) => r.title === saved) ? saved : 'SS';
+  });
+  const [maxLv, setMaxLv] = useState(() => {
+    const saved = loadUserPreference(UserPreference.MaxLv);
+    return saved && LEVELS.includes(saved) ? saved : '14+';
+  });
   const [heightUnit, setHeightUnit] = useState(() => {
     const savedHeightUnit = parseInt(loadUserPreference(UserPreference.HeightUnit));
     // Hide visualizer by default
-    return isNaN(savedHeightUnit) ? 0 : savedHeightUnit;
+    return isNaN(savedHeightUnit) || savedHeightUnit < 0 ? 0 : savedHeightUnit;
   });
   const [tableDisplay, setTableDisplay] = useState<DisplayValue>(() => {
     return (loadUserPreference(UserPreference.TableDisplay) as DisplayValue) || DisplayValue.RANGE;
@@ -38,8 +48,8 @@ export const RootComponent = memo(() => {
   const levels = useMemo(() => getLevelsInRange(minLv, maxLv), [minLv, maxLv]);
   const maxRating = calculateMaxRating(levels[levels.length - 1].maxLv);
   const canZoomIn = levels[0].minLv + 1 < levels[levels.length - 1].maxLv;
-  const allRanks = getRankDefinitions();
-  const ranksEndIndex = allRanks.findIndex((rank) => rank.title == minRank);
+  const foundRankIdx = allRanks.findIndex((rank) => rank.title == minRank);
+  const ranksEndIndex = foundRankIdx >= 0 ? foundRankIdx : allRanks.findIndex((r) => r.title === 'SS');
   const ranks = allRanks.slice(0, ranksEndIndex + 1);
 
   useEffect(() => {

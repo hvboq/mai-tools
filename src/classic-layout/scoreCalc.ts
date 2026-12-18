@@ -8,7 +8,7 @@ import {
   REGULAR_BASE_SCORE_MULTIPLIER,
 } from './constants';
 import {convertJudgementsToArray} from './judgementsHelper';
-import {BreakScoreMap, FullNoteType, NoteType, ScoreInfo, StrictJudgement} from './types';
+import {BreakScoreMap, FullNoteType, NoteJudgementCounts, NoteType, ScoreInfo, StrictJudgement} from './types';
 
 function calculateBorder(
   totalBaseScore: number,
@@ -34,7 +34,7 @@ function calculateBorder(
  * @return various properties of playerScore
  */
 export function calculateScoreInfo(
-  judgementsPerType: Map<NoteType, Record<StrictJudgement, number>>,
+  judgementsPerType: Map<NoteType, NoteJudgementCounts>,
   playerAchievement: number,
 ): ScoreInfo {
   let totalBaseScore = 0;

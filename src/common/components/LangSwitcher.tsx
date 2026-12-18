@@ -17,6 +17,12 @@ export function LangSwitcher() {
     saveLanguage(evt.currentTarget.dataset['lang'] as Language);
   };
 
+  const getLangSwitchHref = (otherLang: Language) => {
+    const qp = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+    qp.set(QueryParam.HostLanguage, otherLang);
+    return '?' + qp.toString();
+  };
+
   return (
     <div>
       語言 (Language)：
@@ -26,7 +32,7 @@ export function LangSwitcher() {
             UIString[otherLang]
           ) : (
             <a
-              href={`?${QueryParam.HostLanguage}=${otherLang}`}
+              href={getLangSwitchHref(otherLang)}
               data-lang={otherLang}
               onClick={handleClick}
             >
