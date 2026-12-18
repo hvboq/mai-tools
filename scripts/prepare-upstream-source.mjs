@@ -10,6 +10,11 @@ if (!sourceRoot) {
 
 const allowedOrigin = process.env.MAI_TOOLS_ALLOWED_ORIGIN || 'https://hvboq.github.io';
 const hostedBaseUrl = process.env.MAI_TOOLS_HOSTED_BASE_URL || 'https://hvboq.github.io/mai-tools';
+const untrustedOrigins = [
+  'https://cdpn.io',
+  'https://myjian.github.io',
+  'http://localhost:8080',
+];
 
 function readText(relativePath) {
   return fs.readFileSync(path.join(sourceRoot, relativePath), 'utf8');
@@ -36,35 +41,61 @@ requireCondition(fs.existsSync(sourceRoot), `Source root does not exist: ${sourc
 
 const utilPath = 'src/common/util.ts';
 let utilText = readText(utilPath);
-if (!utilText.includes(`'${allowedOrigin}'`)) {
+const utilEol = utilText.includes('\r\n') ? '\r\n' : '\n';
+const allowedOriginsPattern = /export const ALLOWED_ORIGINS = \[[\s\S]*?\];/;
+const allowedOriginsMatch = utilText.match(allowedOriginsPattern);
+requireCondition(Boolean(allowedOriginsMatch), `${utilPath} is missing ALLOWED_ORIGINS`);
+const expectedAllowedOrigins = `export const ALLOWED_ORIGINS = [${utilEol}  '${allowedOrigin}',${utilEol}];`;
+if (allowedOriginsMatch[0] !== expectedAllowedOrigins) {
   utilText = replaceRequired(
     utilText,
-    /export const ALLOWED_ORIGINS = \[\r?\n/,
-    `export const ALLOWED_ORIGINS = [\n  '${allowedOrigin}',\n`,
+    allowedOriginsPattern,
+    () => expectedAllowedOrigins,
     `${utilPath} ALLOWED_ORIGINS`,
   );
   writeText(utilPath, utilText);
 }
+const verifiedAllowedOriginsMatch = readText(utilPath).match(allowedOriginsPattern);
 requireCondition(
-  readText(utilPath).includes(`'${allowedOrigin}'`),
-  `${utilPath} does not include ${allowedOrigin}`,
+  Boolean(verifiedAllowedOriginsMatch),
+  `${utilPath} is missing ALLOWED_ORIGINS after patching`,
 );
+const verifiedAllowedOrigins = verifiedAllowedOriginsMatch[0];
+requireCondition(
+  verifiedAllowedOrigins.includes(`'${allowedOrigin}'`),
+  `${utilPath} ALLOWED_ORIGINS does not include ${allowedOrigin}`,
+);
+for (const untrustedOrigin of untrustedOrigins) {
+  if (untrustedOrigin !== allowedOrigin) {
+    requireCondition(
+      !verifiedAllowedOrigins.includes(untrustedOrigin),
+      `${utilPath} ALLOWED_ORIGINS still includes untrusted origin ${untrustedOrigin}`,
+    );
+  }
+}
 
 const scriptHostPath = 'src/common/script-host.ts';
 let scriptHostText = readText(scriptHostPath);
-if (!scriptHostText.includes(`'${hostedBaseUrl}'`)) {
+const fallbackPattern = /export const FALLBACK_MAI_TOOLS_BASE_URL = ['"][^'"]+['"];/;
+const fallbackMatch = scriptHostText.match(fallbackPattern);
+requireCondition(
+  Boolean(fallbackMatch),
+  `${scriptHostPath} is missing FALLBACK_MAI_TOOLS_BASE_URL`,
+);
+const expectedFallbackLine = `export const FALLBACK_MAI_TOOLS_BASE_URL = '${hostedBaseUrl}';`;
+if (fallbackMatch[0] !== expectedFallbackLine) {
   scriptHostText = replaceRequired(
     scriptHostText,
-    /export const FALLBACK_MAI_TOOLS_BASE_URL = '[^']+';/,
-    `export const FALLBACK_MAI_TOOLS_BASE_URL = '${hostedBaseUrl}';`,
+    fallbackPattern,
+    () => expectedFallbackLine,
     `${scriptHostPath} FALLBACK_MAI_TOOLS_BASE_URL`,
   );
   writeText(scriptHostPath, scriptHostText);
 }
-scriptHostText = readText(scriptHostPath);
+const verifiedFallbackMatch = readText(scriptHostPath).match(fallbackPattern);
 requireCondition(
-  scriptHostText.includes(`'${hostedBaseUrl}'`),
-  `${scriptHostPath} does not include ${hostedBaseUrl}`,
+  Boolean(verifiedFallbackMatch) && verifiedFallbackMatch[0] === expectedFallbackLine,
+  `${scriptHostPath} FALLBACK_MAI_TOOLS_BASE_URL does not use ${hostedBaseUrl}`,
 );
 
 console.log(`Prepared upstream source for ${hostedBaseUrl}`);
